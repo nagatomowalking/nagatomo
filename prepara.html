@@ -322,7 +322,7 @@ function scadenze_() {
   idEventi_().forEach(function (id) {
     var e = evento_(id); if (!e || e.fase === &#x27;annullata&#x27; || e.al &lt; oggi) return;
     var inv = e.inv || {}, prima = JSON.stringify(inv), R = risposte_(id), n = giorniFra_(oggi, e.termine), g = giorniFra_(oggi, e.dal);
-    var con = function (f) { return vive.filter(function (p) { return !p.alice &amp;&amp; f(R[p.id]); }).map(function (p) { return p.id; }); };
+    var con = function (f) { return vive.filter(function (p) { return f(R[p.id]); }).map(function (p) { return p.id; }); };
     var muti = con(function (r) { return !r; });
     if (n === 2 &amp;&amp; !inv.due) { inv.due = 1; if (e.creato !== oggi &amp;&amp; muti.length) accoda_(&#x27;manca&#x27;, id, muti); }
     if (n === 0 &amp;&amp; !inv.zero) { inv.zero = 1; if (e.creato !== oggi &amp;&amp; muti.length) accoda_(&#x27;manca&#x27;, id, muti); }
