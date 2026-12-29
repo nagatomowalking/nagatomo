@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Videoguida Nagatomo</title><meta name="author" content="Alberto Marangoni"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#FFFFFF"><link rel="icon" href="data:,">
+<style>*{box-sizing:border-box;margin:0}html,body{height:100%}body{display:flex;flex-direction:column;height:100dvh;background:#fff;color:#000;font:700 1.15rem/1.2 system-ui,sans-serif;overflow:hidden}
+.v{flex:1;min-height:0;position:relative}video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.b{flex:none;display:grid;grid-template-columns:1fr 1.25fr;gap:.6rem;padding:.6rem .8rem calc(.7rem + env(safe-area-inset-bottom))}
+button{min-height:3.7rem;border:3px solid #000;border-radius:.6rem;background:#fff;color:#000;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#a{background:#000;color:#fff}#a.ora{background:#C03024;border-color:#C03024}button[disabled]{border-color:#c9c9cd;color:#47474d}:focus-visible{outline:4px solid #C03024;outline-offset:2px}
+#m{position:absolute;inset:auto 1rem 1rem;background:#000;color:#fff;border-radius:.6rem;padding:1rem;font-weight:500}</style></head>
+<body><div class="v"><video id="v" src="guida.mp4" playsinline preload="auto" aria-label="Videoguida in dieci passi, con voce"></video><p id="m" role="status" hidden></p></div>
+<div class="b"><button id="r" disabled>Rivedi il passo</button><button id="a" class="ora">Comincia</button></div>
+<script>
+const F=[[27.6, 30.4, "La parte di Google"], [42.83, 45.63, "Prima di cominciare"], [54.53, 57.33, "Passo 1. Copia il codice"], [75.2, 78.0, "Passo 2. Apri il sito di Google"], [94.2, 97.0, "Passo 3. Crea il progetto"], [117.63, 120.43, "Passo 4. Incolla il codice"], [132.37, 135.17, "Passo 5. Preparalo"], [155.23, 158.03, "Passo 6. Dai il permesso"], [171.7, 174.5, "Passo 6. Metti tutte le spunte"], [186.83, 189.63, "Passo 7. Controlla"], [204.73, 207.53, "Passo 8. Pubblica"], [226.5, 229.3, "Passo 9. Le due scelte"], [252.07, 254.87, "Passo 10. Manda l'indirizzo"]],v=document.getElementById('v'),a=document.getElementById('a'),r=document.getElementById('r'),m=document.getElementById('m');
+const K='nagatomo-guida';let passo=0,fermo=true,partito=false,luce=null;
+try{const x=+localStorage.getItem(K);if(x>0&&x<=F.length)passo=x}catch(e){}
+const inizio=i=>i>0?F[i-1][1]+.02:0,ultimo=()=>passo>=F.length;
+const segna=()=>{try{localStorage.setItem(K,ultimo()&&v.ended?0:passo)}catch(e){}};
+async function sveglio(){try{if(navigator.wakeLock&&!luce){luce=await navigator.wakeLock.request('screen');luce.addEventListener('release',()=>luce=null)}}catch(e){}}
+function scritte(){const fine=v.ended;r.disabled=!partito;r.textContent='Rivedi il passo';a.textContent=!partito?(passo?'Riprendi':'Comincia'):fine?'Ricomincia':!v.paused?'Ferma':fermo?'Fatto, avanti':'Riprendi';a.className=(v.paused&&!fine)?'ora':''}
+function via(){fermo=false;m.hidden=true;sveglio();const p=v.play();if(p)p.catch(()=>{m.textContent='Il video non parte. Controlla la rete e tocca di nuovo.';m.hidden=false;scritte()})}
+function guarda(){if(!v.paused&&!ultimo()&&v.currentTime>=F[passo][0]){v.pause();fermo=true;scritte()}requestAnimationFrame(guarda)}
+a.onclick=()=>{if(!partito){partito=true;if(passo)v.currentTime=inizio(passo);via()}else if(v.ended){passo=0;v.currentTime=0;via()}else if(!v.paused)v.pause();else if(fermo){passo++;segna();v.currentTime=inizio(passo);via()}else via()};
+r.onclick=()=>{if(!fermo&&!v.ended&&passo>0&&v.currentTime-inizio(passo)<2.5)passo--;v.currentTime=inizio(passo);segna();via()};
+v.onclick=()=>{if(partito&&!fermo&&!v.ended)v.paused?via():v.pause()};
+v.onplay=v.onpause=scritte;v.onended=()=>{segna();scritte()};
+v.onerror=()=>{m.textContent='Il video non si carica. Controlla la rete e riapri la pagina.';m.hidden=false};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&partito)sveglio()});
+scritte();guarda();
+</script></body></html>
