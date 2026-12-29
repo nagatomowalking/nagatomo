@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nagatomo - parte di Google</title><meta name="author" content="Alberto Marangoni"><meta name="robots" content="noindex,nofollow">
+<style>*{box-sizing:border-box}body{margin:0;font:1.125rem/1.5 system-ui,sans-serif;color:#000;background:#fff}main{max-width:34rem;margin:auto;padding:1.4rem 1.1rem 4rem}h1{font-size:1.7rem;line-height:1.2;margin:0 0 .6rem}h2{font-size:1.15rem;margin:0}p{margin:.2rem 0 0}
+button{width:100%;min-height:3.6rem;border:0;border-radius:.6rem;background:#C23025;color:#fff;font-family:inherit;font-weight:700;font-size:1.25rem;margin:1.2rem 0 .4rem}#esito{min-height:1.8rem;font-weight:700}ol{padding-left:1.7rem}li{margin:1.2rem 0}li::marker{font-weight:700;color:#C23025}a{color:#000;font-weight:700}summary{font-weight:700;padding:.8rem 0}textarea{width:100%;height:14rem;font:13px/1.4 monospace}</style></head>
+<body><main><h1>La parte di Google</h1><p>Qui stanno gli eventi, le risposte e gli avvisi. Si prepara una volta sola, dal telefono di Alice, con gli stessi passi di MEMORAM.</p>
+<button id="c">Copia il codice</button><p id="esito" role="status"></p><ol><li><h2>Copia il codice</h2><p>Tocca il pulsante rosso qui sopra. Deve comparire «Codice copiato».</p></li><li><h2>Apri il sito degli script di Google</h2><p>Tocca <a href='https://script.google.com' target='_blank' rel='noopener'>script.google.com</a>. Se chiede di entrare, usa l'account Google di Alice. Se la pagina è scomoda, apri il menu di Chrome con i tre puntini e tocca «Sito desktop».</p></li><li><h2>Crea il progetto</h2><p>Tocca «Nuovo progetto». Poi tocca il titolo in alto e chiamalo Nagatomo.</p></li><li><h2>Incolla il codice</h2><p>Cancella le poche righe che trovi, tieni premuto nello spazio vuoto e tocca «Incolla». Poi salva con il dischetto.</p></li><li><h2>Preparalo</h2><p>Nella casella accanto a «Debug» scegli «prepara», poi tocca «Esegui».</p></li><li><h2>Dai il permesso</h2><p>Tocca «Rivedi autorizzazioni» e scegli l'account di Alice. Google avvisa che l'app non è verificata: è il codice che hai appena incollato. Tocca «Avanzate», poi «Vai a Nagatomo (non sicuro)», poi «Consenti».</p></li><li><h2>Controlla</h2><p>In basso deve comparire «Tutto a posto». Se c'è scritto altro, fermati e manda una foto in chat.</p></li><li><h2>Pubblica</h2><p>Tocca «Esegui il deployment», poi «Nuovo deployment». Tocca l'ingranaggio accanto a «Seleziona tipo» e scegli «Applicazione web».</p></li><li><h2>Le due scelte</h2><p>«Esegui come»: Me. «Utenti autorizzati ad accedere»: Chiunque. Attento a non scegliere «Chiunque con un Account Google».</p></li><li><h2>Manda l'indirizzo</h2><p>Tocca «Esegui il deployment» e copia l'indirizzo dell'applicazione web, quello che finisce con /exec. Alberto lo incolla nella chat.</p></li></ol>
+<details><summary>Se il pulsante non copia</summary><p>Tieni premuto sul testo qui sotto, tocca «Seleziona tutto», poi «Copia».</p><textarea id="t" readonly spellcheck="false">/*
+ NAGATOMO WALKING RACE&amp;MORE - dati e avvisi dell&#x27;app
+ Versione 1 - Alberto Marangoni
+ Tiene gli eventi, le risposte e le persone, e manda gli avvisi ai telefoni.
+ Si prepara una volta sola: funzione &quot;prepara&quot;, poi &quot;Esegui il deployment&quot;.
+*/
+var VERSIONE = 1;
+var SITO = &#x27;https://nagatomowalking.github.io/nagatomo/&#x27;;
+var FUSO = &#x27;Europe/Rome&#x27;;
+var CARTELLA = &#x27;NAGATOMO - APP DEL GRUPPO (non cancellare)&#x27;;
+var SOTTOCARTELLA = &#x27;COPIE AUTOMATICHE&#x27;;
+var DALLE = 9, ALLE = 20, RIASSUNTO = 19;
+var ALFABETO = &#x27;23456789ABCDEFGHJKMNPQRSTUVWXYZ&#x27;;
+
+/* ===== memoria: proprieta&#x27; dello script, a pezzi da 8500 caratteri ===== */
+var D = {}, W = {}, X = {};
+function props_() { return PropertiesService.getScriptProperties(); }
+function carica_() { D = props_().getProperties() || {}; W = {}; X = {}; }
+function leggi_(k, d) {
+  var s = D[k];
+  if (s === undefined || s === null) return d;
+  if (s.charAt(0) === &#x27;~&#x27;) { var n = +s.slice(1), o = &#x27;&#x27;; for (var i = 0; i &lt; n; i++) o += D[k + &#x27;~&#x27; + i] || &#x27;&#x27;; s = o; }
+  try { return JSON.parse(s); } catch (e) { return d; }
+}
+function togli_(k) {
+  Object.keys(D).forEach(function (x) { if (x === k || x.indexOf(k + &#x27;~&#x27;) === 0) { delete D[x]; delete W[x]; X[x] = 1; } });
+}
+function scrivi_(k, v) {
+  var s = JSON.stringify(v).replace(/[\u007f-\uffff]/g, function (c) { return &#x27;\\u&#x27; + (&#x27;0000&#x27; + c.charCodeAt(0).toString(16)).slice(-4); });
+  togli_(k);
+  var metti = function (x, y) { D[x] = y; W[x] = y; delete X[x]; };
+  if (s.length &lt;= 8500) { metti(k, s); return; }
+  var n = Math.ceil(s.length / 8500);
+  metti(k, &#x27;~&#x27; + n);
+  for (var i = 0; i &lt; n; i++) metti(k + &#x27;~&#x27; + i, s.substr(i * 8500, 8500));
+}
+function salva_() {
+  var P = props_(), via = Object.keys(X);
+  if (Object.keys(W).length) P.setProperties(W, false);
+  via.forEach(function (k) { P.deleteProperty(k); });
+  W = {}; X = {};
+}
+function conBlocco_(f) {
+  var L = LockService.getScriptLock();
+  L.waitLock(20000);
+  try { carica_(); var r = f(); salva_(); return r; } finally { L.releaseLock(); }
+}
+
+/* ===== date, sempre nel fuso italiano, scritte AAAA-MM-GG ===== */
+function adesso_() { return new Date(); }
+function oggi_() { return Utilities.formatDate(adesso_(), FUSO, &#x27;yyyy-MM-dd&#x27;); }
+function ora_() { return +Utilities.formatDate(adesso_(), FUSO, &#x27;H&#x27;); }
+function utc_(s) { var p = s.split(&#x27;-&#x27;); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
+function giorniFra_(a, b) { return Math.round((utc_(b) - utc_(a)) / 86400000); }
+var GG = [&#x27;domenica&#x27;, &#x27;luned\u00ec&#x27;, &#x27;marted\u00ec&#x27;, &#x27;mercoled\u00ec&#x27;, &#x27;gioved\u00ec&#x27;, &#x27;venerd\u00ec&#x27;, &#x27;sabato&#x27;];
+var MM = [&#x27;gennaio&#x27;, &#x27;febbraio&#x27;, &#x27;marzo&#x27;, &#x27;aprile&#x27;, &#x27;maggio&#x27;, &#x27;giugno&#x27;, &#x27;luglio&#x27;, &#x27;agosto&#x27;, &#x27;settembre&#x27;, &#x27;ottobre&#x27;, &#x27;novembre&#x27;, &#x27;dicembre&#x27;];
+function giorno_(s) {
+  var n = giorniFra_(oggi_(), s);
+  if (n === 0) return &#x27;oggi&#x27;;
+  if (n === 1) return &#x27;domani&#x27;;
+  var d = new Date(utc_(s));
+  return GG[d.getUTCDay()] + &#x27; &#x27; + d.getUTCDate() + &#x27; &#x27; + MM[d.getUTCMonth()];
+}
+function elenco_(a) { return a.length &lt; 2 ? (a[0] || &#x27;&#x27;) : a.slice(0, -1).join(&#x27;, &#x27;) + &#x27; e &#x27; + a[a.length - 1]; }
+
+/* ===== dati ===== */
+function cfg_() { return leggi_(&#x27;cfg&#x27;, null); }
+function persone_() { return leggi_(&#x27;persone&#x27;, []); }
+function idEventi_() { return leggi_(&#x27;eventi&#x27;, []); }
+function evento_(id) { return leggi_(&#x27;ev_&#x27; + id, null); }
+function risposte_(id) { return leggi_(&#x27;ri_&#x27; + id, {}); }
+function attive_() { return persone_().filter(function (p) { return !p.via; }); }
+function laAlice_() { return persone_().filter(function (p) { return p.alice; })[0]; }
+function passato_(e) { return e.al &lt; oggi_(); }
+function scaduto_(e) { return e.termine &lt; oggi_(); }
+function testo_(s, n) { return String(s === undefined || s === null ? &#x27;&#x27; : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, &#x27; &#x27;).trim().slice(0, n); }
+function data_(s) { return /^20\d\d-\d\d-\d\d$/.test(s) &amp;&amp; !isNaN(utc_(s)) ? s : null; }
+function numero_(x, max) { return typeof x === &#x27;number&#x27; &amp;&amp; isFinite(x) &amp;&amp; x &gt;= 0 &amp;&amp; x &lt;= max ? x : null; }
+function uno_(x, l, d) { return l.indexOf(x) &gt;= 0 ? x : d; }
+function link_(s) { s = testo_(s, 500); if (!s) return &#x27;&#x27;; if (!/^https?:\/\//i.test(s)) s = &#x27;https://&#x27; + s; return /^https?:\/\/[^\s&quot;&#x27;&lt;&gt;]+$/i.test(s) ? s : &#x27;&#x27;; }
+function idOk_(s) { return typeof s === &#x27;string&#x27; &amp;&amp; /^[a-z0-9]{4,24}$/.test(s) ? s : null; }
+
+function codiceNuovo_(n) {
+  var o = &#x27;&#x27;, tutti = persone_().map(function (p) { return p.cod; });
+  do { var b = caso_(n * 2); o = &#x27;&#x27;; for (var i = 0; i &lt; b.length &amp;&amp; o.length &lt; n; i++) if (b[i] &lt; 248) o += ALFABETO.charAt(b[i] % 31); } while (o.length &lt; n || tutti.indexOf(o) &gt;= 0);
+  return o;
+}
+function chi_(cod) {
+  cod = String(cod || &#x27;&#x27;).toUpperCase().replace(/[^0-9A-Z]/g, &#x27;&#x27;);
+  if (cod.length &lt; 8) return null;
+  return attive_().filter(function (p) { return p.cod === cod; })[0] || null;
+}
+
+/* ===== quello che vede un telefono ===== */
+function stato_(io) {
+  var cfg = cfg_(), av = leggi_(&#x27;av_&#x27; + io.id, {});
+  return {
+    ok: true, v: VERSIONE, rev: cfg.rev || 0, oggi: oggi_(), pub: cfg.pub, numero: cfg.numero || &#x27;&#x27;,
+    io: { id: io.id, nome: io.nome, alice: !!io.alice, base: io.base || 0, avvisi: av.on === undefined ? null : av.on, telefoni: (av.s || []).map(function (s) { return impronta_(s.e); }) },
+    persone: persone_().map(function (p) {
+      var o = { id: p.id, nome: p.nome }; if (p.alice) o.alice = true; if (p.via) o.via = true;
+      if (io.alice) { o.cod = p.via ? &#x27;&#x27; : p.cod; o.base = p.base || 0; }
+      return o;
+    }),
+    eventi: idEventi_().map(function (id) { var e = evento_(id); if (!e) return null; e.risposte = risposte_(id); delete e.inv; return e; }).filter(function (e) { return e; })
+  };
+}
+function toccato_() { var c = cfg_(); c.rev = (c.rev || 0) + 1; scrivi_(&#x27;cfg&#x27;, c); }
+function impronta_(s) { return b64_(sha_(byteDi_(s))).slice(0, 12); }
+
+/* ===== richieste dei telefoni ===== */
+function doGet() {
+  carica_();
+  var c = cfg_();
+  return json_({ app: &#x27;Nagatomo&#x27;, versione: VERSIONE, pronta: !!c, avvisi: c ? c.prova || &#x27;&#x27; : &#x27;&#x27;, ultimoGiro: D.giro || &#x27;&#x27; });
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function doPost(ev) {
+  var q;
+  try { q = JSON.parse(ev.postData.contents); } catch (e) { return json_({ ok: false, err: &#x27;richiesta&#x27; }); }
+  try { return json_(rispondiA_(q)); } catch (e) {
+    console.error(e &amp;&amp; e.stack || e);
+    return json_({ ok: false, err: &#x27;guasto&#x27; });
+  }
+}
+function rispondiA_(q) {
+  carica_();
+  if (!cfg_()) return { ok: false, err: &#x27;nonpronta&#x27; };
+  var io = chi_(q.c);
+  if (!io) return { ok: false, err: &#x27;codice&#x27; };
+  if (q.a === &#x27;stato&#x27;) {
+    if (io.alice &amp;&amp; q.u &amp;&amp; q.u !== cfg_().sito &amp;&amp; /^https:\/\/[a-z0-9.-]+\/[A-Za-z0-9_\/-]*$/.test(q.u)) conBlocco_(function () { var c = cfg_(); c.sito = q.u; scrivi_(&#x27;cfg&#x27;, c); });
+    return stato_(io);
+  }
+  if (q.a === &#x27;spedisci&#x27;) { return { ok: true, n: spedisci_() }; }
+  var f = AZIONI[q.a], solo = SOLO_ALICE[q.a];
+  if (!f &amp;&amp; !solo) return { ok: false, err: &#x27;richiesta&#x27; };
+  if (solo &amp;&amp; !io.alice) return { ok: false, err: &#x27;permesso&#x27; };
+  var esito = conBlocco_(function () {
+    var me = chi_(q.c); if (!me) return { ok: false, err: &#x27;codice&#x27; };
+    var r = (f || solo)(q, me) || {};
+    if (r.err) return { ok: false, err: r.err };
+    if (!r.uguale) toccato_();
+    me = persone_().filter(function (p) { return p.id === me.id; })[0];
+    var s = stato_(me); if (r.nuovo) s.nuovo = r.nuovo; if (r.prova) s.daProvare = r.prova; return s;
+  });
+  if (esito.daProvare) { esito.prova = mandaA_([{ p: io.id, s: esito.daProvare, m: messaggioProva_() }])[0]; delete esito.daProvare; }
+  return esito;
+}
+
+var AZIONI = {
+  rispondi: function (q, io) {
+    var e = evento_(q.e); if (!e) return { err: &#x27;sparito&#x27; };
+    if (passato_(e)) return { err: &#x27;passato&#x27; };
+    if (e.fase === &#x27;annullata&#x27;) return { err: &#x27;annullato&#x27; };
+    if ([&#x27;si&#x27;, &#x27;forse&#x27;, &#x27;no&#x27;].indexOf(q.r) &lt; 0) return { err: &#x27;richiesta&#x27; };
+    var tardi = scaduto_(e); if (tardi &amp;&amp; q.r === &#x27;forse&#x27;) return { err: &#x27;scegli&#x27; };
+    var R = risposte_(e.id), prima = R[io.id];
+    var n = { r: q.r, o: q.r === &#x27;si&#x27; ? Math.floor(numero_(q.o, 6) || 0) : 0, p: q.r === &#x27;si&#x27; &amp;&amp; (e.percorsi || []).indexOf(q.p) &gt;= 0 ? q.p : null, t: oggi_() };
+    if (prima &amp;&amp; prima.r === n.r &amp;&amp; prima.o === n.o &amp;&amp; prima.p === n.p) return { uguale: 1 };
+    if (prima &amp;&amp; prima.r === n.r) n.t = prima.t;
+    R[io.id] = n; scrivi_(&#x27;ri_&#x27; + e.id, R);
+    if (io.alice) return {};
+    if (!prima || prima.r !== n.r) {
+      if (tardi) accoda_(&#x27;dopo&#x27;, e.id, [laAlice_().id], { chi: io.id, r: n.r, prima: !!prima });
+      else { var N = leggi_(&#x27;nuove&#x27;, []); if (N.indexOf(io.id) &lt; 0) { N.push(io.id); scrivi_(&#x27;nuove&#x27;, N); } }
+    }
+    return {};
+  },
+  avvisi: function (q, io) {
+    var k = &#x27;av_&#x27; + io.id, av = leggi_(k, {});
+    if (!q.on) { scrivi_(k, { on: false, s: [] }); return {}; }
+    var s = q.sub || {}, sub = { e: String(s.e || &#x27;&#x27;), p: String(s.p || &#x27;&#x27;), a: String(s.a || &#x27;&#x27;), t: oggi_() };
+    if (!/^https:\/\/[^\s]{10,1000}$/.test(sub.e) || daB64_(sub.p).length !== 65 || daB64_(sub.a).length !== 16) return { err: &#x27;richiesta&#x27; };
+    persone_().forEach(function (p) {
+      if (p.id === io.id) return; var a = leggi_(&#x27;av_&#x27; + p.id, null); if (!a || !a.s) return;
+      var r = a.s.filter(function (x) { return x.e !== sub.e; }); if (r.length !== a.s.length) { a.s = r; scrivi_(&#x27;av_&#x27; + p.id, a); }
+    });
+    var l = (av.s || []).filter(function (x) { return x.e !== sub.e; }); l.push(sub);
+    scrivi_(k, { on: true, s: l.slice(-6) });
+    return q.zitto ? {} : { prova: sub };
+  }
+};
+
+var SOLO_ALICE = {
+  evento: function (q) {
+    var v = q.e || {}, id = idOk_(v.id); if (!id) return { err: &#x27;richiesta&#x27; };
+    var vecchio = evento_(id), rit = v.tipo === &#x27;ritrovo&#x27;;
+    var perc = (Array.isArray(v.percorsi) ? v.percorsi : []).filter(function (x) { return numero_(x, 999) &gt; 0; }).slice(0, 4);
+    var e = {
+      id: id, tipo: rit ? &#x27;ritrovo&#x27; : &#x27;camminata&#x27;, titolo: testo_(v.titolo, 80), luogo: testo_(v.luogo, 120),
+      dal: data_(v.dal), al: data_(rit ? v.dal : v.al || v.dal), partenza: testo_(v.partenza, 120), rientro: rit ? &#x27;&#x27; : testo_(v.rientro, 120),
+      mezzo: uno_(v.mezzo, [&#x27;auto&#x27;, &#x27;treno&#x27;, &#x27;aereo&#x27;], &#x27;auto&#x27;), cViaggio: numero_(v.cViaggio, 99999), nViaggio: testo_(v.nViaggio, 300), circaViaggio: !!v.circaViaggio,
+      iscrizione: uno_(v.iscrizione, [&#x27;ognuno&#x27;, &#x27;alice&#x27;, &#x27;no&#x27;], &#x27;ognuno&#x27;), cIscrizione: numero_(v.cIscrizione, 99999),
+      comprendeV: (Array.isArray(v.comprendeV) ? v.comprendeV : []).filter(function (x) { return /^[a-z]{3,14}$/.test(x); }).slice(0, 12), comprende: testo_(v.comprende, 200),
+      linkIsc: link_(v.linkIsc), sito: link_(v.sito),
+      dormire: uno_(v.dormire, [&#x27;no&#x27;, &#x27;ognuno&#x27;, &#x27;alice&#x27;], &#x27;no&#x27;), cDormire: numero_(v.cDormire, 99999), nDormire: testo_(v.nDormire, 300), circaDormire: !!v.circaDormire,
+      mangiare: uno_(v.mangiare, [&#x27;compreso&#x27;, &#x27;ristorante&#x27;, &#x27;sacco&#x27;], &#x27;ristorante&#x27;), cMangiare: numero_(v.cMangiare, 99999), nMangiare: testo_(v.nMangiare, 300), circaMangiare: !!v.circaMangiare,
+      termine: data_(v.termine), percorsi: perc, minimo: Math.floor(numero_(v.minimo, 999) || 0) || null, note: testo_(v.note, 1000),
+      domande: vecchio ? vecchio.domande : [], fase: vecchio ? vecchio.fase : &#x27;aperta&#x27;, inv: vecchio ? vecchio.inv || {} : {}, creato: vecchio ? vecchio.creato : oggi_()
+    };
+    if (vecchio &amp;&amp; vecchio.conf) e.conf = vecchio.conf;
+    if (!e.titolo || !e.dal || !e.al || !e.termine || e.al &lt; e.dal || e.termine &gt;= e.dal) return { err: &#x27;dati&#x27; };
+    var L = idEventi_();
+    if (!vecchio) {
+      if (L.indexOf(id) &gt;= 0) return { err: &#x27;richiesta&#x27; };
+      L.push(id); scrivi_(&#x27;eventi&#x27;, L); scrivi_(&#x27;ev_&#x27; + id, e); scrivi_(&#x27;ri_&#x27; + id, {});
+      if (!passato_(e)) accoda_(&#x27;nuovo&#x27;, id, null);
+      return { nuovo: id };
+    }
+    var cosa = [], div = function (l) { return l.some(function (k) { return JSON.stringify(e[k]) !== JSON.stringify(vecchio[k]); }); };
+    if (div([&#x27;dal&#x27;, &#x27;al&#x27;])) cosa.push(&#x27;data&#x27;);
+    if (div([&#x27;luogo&#x27;])) cosa.push(&#x27;luogo&#x27;);
+    if (div([&#x27;partenza&#x27;])) cosa.push(rit ? &#x27;ora&#x27; : &#x27;partenza&#x27;);
+    if (div([&#x27;cViaggio&#x27;, &#x27;circaViaggio&#x27;, &#x27;cIscrizione&#x27;, &#x27;iscrizione&#x27;, &#x27;cDormire&#x27;, &#x27;circaDormire&#x27;, &#x27;dormire&#x27;, &#x27;cMangiare&#x27;, &#x27;circaMangiare&#x27;, &#x27;mangiare&#x27;])) cosa.push(&#x27;costo&#x27;);
+    if (div([&#x27;termine&#x27;])) { cosa.push(&#x27;termine&#x27;); delete e.inv.due; delete e.inv.zero; delete e.inv.scad; }
+    if (div([&#x27;dal&#x27;])) delete e.inv.parte;
+    if (div([&#x27;percorsi&#x27;])) { var R = risposte_(id); Object.keys(R).forEach(function (p) { if (R[p].p &amp;&amp; perc.indexOf(R[p].p) &lt; 0) R[p].p = null; }); scrivi_(&#x27;ri_&#x27; + id, R); }
+    scrivi_(&#x27;ev_&#x27; + id, e);
+    if (cosa.length &amp;&amp; !passato_(e) &amp;&amp; e.fase !== &#x27;annullata&#x27;) accoda_(&#x27;cambiato&#x27;, id, null, { cosa: cosa }, 10);
+    return { nuovo: id };
+  },
+  decidi: function (q) {
+    var e = evento_(q.e); if (!e) return { err: &#x27;sparito&#x27; };
+    if (passato_(e)) return { err: &#x27;passato&#x27; };
+    var f = uno_(q.f, [&#x27;aperta&#x27;, &#x27;confermata&#x27;, &#x27;annullata&#x27;], null); if (!f) return { err: &#x27;richiesta&#x27; };
+    if (e.fase === f) return { uguale: 1 };
+    if (f === &#x27;confermata&#x27; &amp;&amp; e.minimo) {
+      var R = risposte_(e.id), n = 0; attive_().forEach(function (p) { var r = R[p.id]; if (r &amp;&amp; r.r === &#x27;si&#x27;) n += 1 + (r.o || 0); });
+      if (n &lt; e.minimo) return { err: &#x27;minimo&#x27; };
+    }
+    e.fase = f; if (f === &#x27;confermata&#x27;) e.conf = oggi_();
+    scrivi_(&#x27;ev_&#x27; + e.id, e);
+    scoda_(function (x) { return x.e === e.id &amp;&amp; (x.k === &#x27;conf&#x27; || x.k === &#x27;ann&#x27;); });
+    if (f !== &#x27;aperta&#x27;) accoda_(f === &#x27;confermata&#x27; ? &#x27;conf&#x27; : &#x27;ann&#x27;, e.id, null);
+    return {};
+  },
+  sposta: function (q) {
+    var e = evento_(q.e), t = data_(q.t); if (!e) return { err: &#x27;sparito&#x27; };
+    if (!t || t &gt;= e.dal) return { err: &#x27;dati&#x27; };
+    if (t === e.termine) return { uguale: 1 };
+    e.termine = t; delete e.inv.due; delete e.inv.zero; delete e.inv.scad; scrivi_(&#x27;ev_&#x27; + e.id, e);
+    var R = risposte_(e.id), a = attive_().filter(function (p) { return !p.alice &amp;&amp; (!R[p.id] || R[p.id].r === &#x27;forse&#x27;); }).map(function (p) { return p.id; });
+    if (!scaduto_(e) &amp;&amp; a.length) accoda_(&#x27;sposta&#x27;, e.id, a);
+    return {};
+  },
+  cancella: function (q) {
+    var e = evento_(q.e); if (!e) return { uguale: 1 };
+    var R = risposte_(e.id), a = attive_().filter(function (p) { return !p.alice &amp;&amp; R[p.id]; }).map(function (p) { return p.id; });
+    togli_(&#x27;ev_&#x27; + e.id); togli_(&#x27;ri_&#x27; + e.id);
+    scrivi_(&#x27;eventi&#x27;, idEventi_().filter(function (x) { return x !== e.id; }));
+    scoda_(function (x) { return x.e === e.id; });
+    if (a.length &amp;&amp; !passato_(e)) accoda_(&#x27;canc&#x27;, e.id, a, { titolo: e.titolo });
+    return {};
+  },
+  domanda: function (q) {
+    var e = evento_(q.e), id = idOk_(q.id), d = testo_(q.d, 200), r = testo_(q.r, 600); if (!e) return { err: &#x27;sparito&#x27; };
+    if (!id || !d || !r) return { err: &#x27;dati&#x27; };
+    e.domande = (e.domande || []).filter(function (x) { return x.id !== id; }); e.domande.push({ id: id, d: d, r: r }); e.domande = e.domande.slice(-30);
+    scrivi_(&#x27;ev_&#x27; + e.id, e); return {};
+  },
+  toglidomanda: function (q) {
+    var e = evento_(q.e); if (!e) return { err: &#x27;sparito&#x27; };
+    e.domande = (e.domande || []).filter(function (x) { return x.id !== q.id; }); scrivi_(&#x27;ev_&#x27; + e.id, e); return {};
+  },
+  persona: function (q) {
+    var L = persone_(), id = idOk_(q.id), n = testo_(q.nome, 30); if (!id || !n) return { err: &#x27;dati&#x27; };
+    var p = L.filter(function (x) { return x.id === id; })[0];
+    if (L.some(function (x) { return !x.via &amp;&amp; x.id !== id &amp;&amp; x.nome.toLowerCase() === n.toLowerCase(); })) return { err: &#x27;doppio&#x27; };
+    if (!p) { if (L.filter(function (x) { return !x.via; }).length &gt;= 80) return { err: &#x27;troppi&#x27; }; p = { id: id, cod: codiceNuovo_(8), base: 0 }; L.push(p); }
+    p.nome = n; if (q.base !== undefined) p.base = Math.floor(numero_(q.base, 9999) || 0);
+    scrivi_(&#x27;persone&#x27;, L); return { nuovo: id };
+  },
+  codice: function (q) {
+    var L = persone_(), p = L.filter(function (x) { return x.id === q.id &amp;&amp; !x.via &amp;&amp; !x.alice; })[0]; if (!p) return { err: &#x27;richiesta&#x27; };
+    p.cod = codiceNuovo_(8); scrivi_(&#x27;persone&#x27;, L); togli_(&#x27;av_&#x27; + p.id); return {};
+  },
+  toglipersona: function (q) {
+    var L = persone_(), p = L.filter(function (x) { return x.id === q.id &amp;&amp; !x.alice; })[0]; if (!p) return { err: &#x27;richiesta&#x27; };
+    p.via = 1; p.cod = &#x27;&#x27;; scrivi_(&#x27;persone&#x27;, L); togli_(&#x27;av_&#x27; + p.id);
+    var oggi = oggi_();
+    idEventi_().forEach(function (id) { var e = evento_(id); if (!e || e.al &lt; oggi) return; var R = risposte_(id); if (R[p.id]) { delete R[p.id]; scrivi_(&#x27;ri_&#x27; + id, R); } });
+    return {};
+  },
+  numero: function (q) { var c = cfg_(); c.numero = String(q.n || &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;).slice(0, 15); scrivi_(&#x27;cfg&#x27;, c); return {}; }
+};
+
+/* ===== coda degli avvisi ===== */
+function accoda_(k, e, a, x, minuti) {
+  var C = leggi_(&#x27;coda&#x27;, []), v = null;
+  if (k === &#x27;cambiato&#x27;) {
+    if (C.some(function (y) { return y.k === &#x27;nuovo&#x27; &amp;&amp; y.e === e &amp;&amp; !y.c; })) return;
+    v = C.filter(function (y) { return y.k === &#x27;cambiato&#x27; &amp;&amp; y.e === e &amp;&amp; !y.c; })[0];
+    if (v) { x.cosa.forEach(function (z) { if (v.x.cosa.indexOf(z) &lt; 0) v.x.cosa.push(z); }); v.d = adesso_().getTime() + minuti * 60000; scrivi_(&#x27;coda&#x27;, C); return; }
+  }
+  if (k === &#x27;dopo&#x27;) C = C.filter(function (y) { return !(y.k === &#x27;dopo&#x27; &amp;&amp; y.e === e &amp;&amp; y.x.chi === x.chi &amp;&amp; !y.c); });
+  C.push({ k: k, e: e, a: a || null, x: x || null, d: adesso_().getTime() + (minuti || 0) * 60000 });
+  scrivi_(&#x27;coda&#x27;, C);
+}
+function scoda_(f) { var C = leggi_(&#x27;coda&#x27;, []), n = C.filter(function (x) { return !f(x); }); if (n.length !== C.length) scrivi_(&#x27;coda&#x27;, n); }
+
+/* Ogni 10 minuti: guarda il calendario, mette in coda gli avvisi del giorno e li spedisce. */
+function giro() {
+  conBlocco_(function () {
+    if (!cfg_()) return;
+    if (ora_() &gt;= DALLE &amp;&amp; ora_() &lt; ALLE) scadenze_();
+    var N = leggi_(&#x27;nuove&#x27;, []);
+    if (ora_() &gt;= RIASSUNTO &amp;&amp; ora_() &lt; ALLE &amp;&amp; N.length) { accoda_(&#x27;riass&#x27;, null, [laAlice_().id], { chi: N }); togli_(&#x27;nuove&#x27;); }
+    var adesso = Utilities.formatDate(adesso_(), FUSO, &#x27;yyyy-MM-dd HH:mm&#x27;); D.giro = adesso; W.giro = adesso;
+  });
+  spedisci_();
+  copia_();
+}
+function scadenze_() {
+  var oggi = oggi_(), vive = attive_(), al = laAlice_().id;
+  idEventi_().forEach(function (id) {
+    var e = evento_(id); if (!e || e.fase === &#x27;annullata&#x27; || e.al &lt; oggi) return;
+    var inv = e.inv || {}, prima = JSON.stringify(inv), R = risposte_(id), n = giorniFra_(oggi, e.termine), g = giorniFra_(oggi, e.dal);
+    var con = function (f) { return vive.filter(function (p) { return !p.alice &amp;&amp; f(R[p.id]); }).map(function (p) { return p.id; }); };
+    var muti = con(function (r) { return !r; });
+    if (n === 2 &amp;&amp; !inv.due) { inv.due = 1; if (e.creato !== oggi &amp;&amp; muti.length) accoda_(&#x27;manca&#x27;, id, muti); }
+    if (n === 0 &amp;&amp; !inv.zero) { inv.zero = 1; if (e.creato !== oggi &amp;&amp; muti.length) accoda_(&#x27;manca&#x27;, id, muti); }
+    if (n &lt; 0 &amp;&amp; !inv.scad) {
+      inv.scad = 1; var f = con(function (r) { return r &amp;&amp; r.r === &#x27;forse&#x27;; });
+      if (f.length &amp;&amp; g &gt;= 0) accoda_(&#x27;scegli&#x27;, id, f);
+      if (e.fase === &#x27;aperta&#x27; &amp;&amp; g &gt;= 0) accoda_(&#x27;tocca&#x27;, id, [al]);
+    }
+    if (g &gt;= 1 &amp;&amp; g &lt;= 3 &amp;&amp; e.fase === &#x27;confermata&#x27; &amp;&amp; !inv.parte) {
+      inv.parte = 1; var s = vive.filter(function (p) { return R[p.id] &amp;&amp; R[p.id].r === &#x27;si&#x27;; }).map(function (p) { return p.id; });
+      if (e.conf !== oggi &amp;&amp; s.length) accoda_(&#x27;parte&#x27;, id, s);
+    }
+    if (JSON.stringify(inv) !== prima) { e.inv = inv; scrivi_(&#x27;ev_&#x27; + id, e); }
+  });
+}
+
+/* Il testo di ogni avviso. Restituisce null se nel frattempo non serve piu&#x27;. */
+function messaggio_(x, p) {
+  var e = x.e ? evento_(x.e) : null, nomi = function (id) { var q = persone_().filter(function (y) { return y.id === id; })[0]; return q ? q.nome : &#x27;&#x27;; };
+  var A = laAlice_().nome, m = function (t, b, sez) { return { t: t, b: b, u: x.e &amp;&amp; e ? &#x27;?e=&#x27; + x.e : &#x27;&#x27;, g: x.k + (x.e || &#x27;&#x27;) }; };
+  if (x.k === &#x27;riass&#x27;) return x.x.chi.length === 1 ? m(&#x27;Ha risposto &#x27; + nomi(x.x.chi[0]), &#x27;Apri Gestione per vedere chi manca.&#x27;) : m(&#x27;Hanno risposto in &#x27; + x.x.chi.length, elenco_(x.x.chi.map(nomi)) + &#x27;.&#x27;);
+  if (x.k === &#x27;canc&#x27;) return m(&#x27;Evento cancellato&#x27;, x.x.titolo + &#x27; non \u00e8 pi\u00f9 in calendario.&#x27;);
+  if (!e || passato_(e)) return null;
+  var r = risposte_(e.id)[p], T = e.titolo, rit = e.tipo === &#x27;ritrovo&#x27;;
+  if (e.fase === &#x27;annullata&#x27; &amp;&amp; x.k !== &#x27;ann&#x27;) return null;
+  switch (x.k) {
+    case &#x27;nuovo&#x27;: return r ? null : m(&#x27;Nuovo evento di &#x27; + A, T + &#x27;. Ci sei?&#x27; + (scaduto_(e) ? &#x27;&#x27; : &#x27; Rispondi entro &#x27; + giorno_(e.termine) + &#x27;.&#x27;));
+    case &#x27;manca&#x27;: return r || scaduto_(e) ? null : m(&#x27;Manca la tua risposta&#x27;, e.termine === oggi_() ? T + &#x27;: oggi \u00e8 l\&#x27;ultimo giorno per rispondere.&#x27; : T + &#x27;: puoi rispondere fino a &#x27; + giorno_(e.termine) + &#x27;.&#x27;);
+    case &#x27;scegli&#x27;: return r &amp;&amp; r.r === &#x27;forse&#x27; ? m(&#x27;Adesso scegli&#x27;, T + &#x27;: avevi risposto \u00abForse\u00bb. Ci sei o no?&#x27;) : null;
+    case &#x27;tocca&#x27;: return e.fase === &#x27;aperta&#x27; ? m(&#x27;Adesso decidi tu&#x27;, T + &#x27;: il termine per rispondere \u00e8 scaduto.&#x27;) : null;
+    case &#x27;conf&#x27;: return e.fase === &#x27;confermata&#x27; ? m(&#x27;Confermato&#x27;, T + &#x27;: &#x27; + A + &#x27; ha confermato l\&#x27;evento. Apri la scheda per i dettagli.&#x27;) : null;
+    case &#x27;ann&#x27;: return e.fase === &#x27;annullata&#x27; ? m(&#x27;Annullato&#x27;, T + &#x27;: &#x27; + A + &#x27; ha annullato l\&#x27;evento.&#x27;) : null;
+    case &#x27;cambiato&#x27;: return m(&#x27;\u00c8 cambiato qualcosa&#x27;, T + &#x27;. Novit\u00e0: &#x27; + elenco_(x.x.cosa) + &#x27;. Guarda la scheda.&#x27;);
+    case &#x27;sposta&#x27;: return scaduto_(e) ? null : m(&#x27;Nuovo termine&#x27;, T + &#x27;: puoi rispondere fino a &#x27; + giorno_(e.termine) + &#x27;.&#x27;);
+    case &#x27;dopo&#x27;: return m(nomi(x.x.chi) + (x.x.prima ? &#x27; ha cambiato risposta&#x27; : &#x27; ha risposto&#x27;), T + &#x27;: ha risposto \u00ab&#x27; + { si: &#x27;Ci sono&#x27;, no: &#x27;Non ci sono&#x27;, forse: &#x27;Forse&#x27; }[x.x.r] + &#x27;\u00bb.&#x27;);
+    case &#x27;parte&#x27;:
+      if (e.fase !== &#x27;confermata&#x27; || !r || r.r !== &#x27;si&#x27;) return null;
+      var g = giorniFra_(oggi_(), e.dal); if (g &lt; 1) return null;
+      var q = g === 1 ? &#x27;domani&#x27; : g === 2 ? &#x27;fra due giorni&#x27; : &#x27;fra tre giorni&#x27;;
+      return rit ? m(&#x27;Ci vediamo &#x27; + q, T + (e.partenza ? &#x27;, ore &#x27; + e.partenza : &#x27;&#x27;) + (e.luogo ? &#x27;. &#x27; + e.luogo : &#x27;&#x27;) + &#x27;.&#x27;) : m(&#x27;Si parte &#x27; + q, T + &#x27;. &#x27; + (e.partenza ? &#x27;Partenza: &#x27; + e.partenza + &#x27;.&#x27; : &#x27;Guarda la scheda.&#x27;));
+  }
+  return null;
+}
+function messaggioProva_() { return { t: &#x27;Avvisi accesi&#x27;, b: &#x27;Funziona: da adesso gli avvisi del gruppo arrivano qui.&#x27;, u: &#x27;&#x27;, g: &#x27;prova&#x27; }; }
+
+function spedisci_() {
+  var lavoro = conBlocco_(function () {
+    var h = ora_(), t = adesso_().getTime(), C = leggi_(&#x27;coda&#x27;, []), presi = [], L = [];
+    if (h &lt; DALLE || h &gt;= ALLE || !C.length || !cfg_().sito) return null;
+    var resto = C.filter(function (x) {
+      if (x.c &amp;&amp; x.n &gt;= 2 &amp;&amp; t - x.c &gt; 480000) return false;
+      if (x.d &lt;= t &amp;&amp; (!x.c || t - x.c &gt; 480000)) { x.c = t; x.n = (x.n || 0) + 1; presi.push(x); }
+      return true;
+    });
+    if (!presi.length) return null;
+    scrivi_(&#x27;coda&#x27;, resto);
+    presi.forEach(function (x) {
+      var a = x.a || attive_().filter(function (p) { return !p.alice; }).map(function (p) { return p.id; });
+      a.forEach(function (p) {
+        var av = leggi_(&#x27;av_&#x27; + p, {}); if (!av.on || !(av.s || []).length) return;
+        var m = messaggio_(x, p); if (!m) return;
+        av.s.forEach(function (s) { L.push({ p: p, s: s, m: m }); });
+      });
+    });
+    return { t: t, L: L };
+  });
+  if (!lavoro) return 0;
+  var esiti = mandaA_(lavoro.L);
+  conBlocco_(function () { scoda_(function (x) { return x.c === lavoro.t; }); });
+  return esiti.filter(function (x) { return x; }).length;
+}
+
+/* Manda i messaggi ai telefoni e toglie i telefoni che non esistono piu&#x27;. */
+function mandaA_(L) {
+  if (!L.length) return [];
+  carica_();
+  var c = cfg_(), eff = coppia_(), R = L.map(function (x) {
+    var corpo = JSON.stringify({ web_push: 8030, notification: { title: x.m.t, body: x.m.b, lang: &#x27;it&#x27;, dir: &#x27;ltr&#x27;, navigate: (c.sito || &#x27;&#x27;) + x.m.u, tag: x.m.g } });
+    return richiesta_(x.s, corpo, c, eff);
+  }), esiti = [], morti = [];
+  for (var i = 0; i &lt; R.length; i += 40) {
+    var r; try { r = UrlFetchApp.fetchAll(R.slice(i, i + 40)); } catch (e) { console.error(e); r = []; }
+    for (var j = 0; j &lt; Math.min(40, R.length - i); j++) {
+      var s = r[j] ? r[j].getResponseCode() : 0; esiti.push(s &gt;= 200 &amp;&amp; s &lt; 300);
+      if (s === 404 || s === 410) morti.push(L[i + j]);
+      else if (!(s &gt;= 200 &amp;&amp; s &lt; 300)) console.warn(&#x27;avviso non partito: &#x27; + s + &#x27; &#x27; + (r[j] ? String(r[j].getContentText()).slice(0, 200) : &#x27;&#x27;));
+    }
+  }
+  if (morti.length) conBlocco_(function () {
+    morti.forEach(function (x) { var k = &#x27;av_&#x27; + x.p, a = leggi_(k, null); if (a &amp;&amp; a.s) { a.s = a.s.filter(function (y) { return y.e !== x.s.e; }); scrivi_(k, a); } });
+  });
+  return esiti;
+}
+function richiesta_(s, corpo, c, eff) {
+  var aud = s.e.match(/^https:\/\/[^\/]+/)[0];
+  return {
+    url: s.e, method: &#x27;post&#x27;, muteHttpExceptions: true, contentType: &#x27;application/octet-stream&#x27;,
+    headers: { &#x27;Content-Encoding&#x27;: &#x27;aes128gcm&#x27;, TTL: &#x27;172800&#x27;, Urgency: &#x27;high&#x27;, Authorization: &#x27;vapid t=&#x27; + gettone_(aud, c) + &#x27;, k=&#x27; + c.pub },
+    payload: conSegno_(cifra_(byteDi_(corpo), daB64_(s.p), daB64_(s.a), eff, caso_(16)))
+  };
+}
+var GETTONI = {};
+function gettone_(aud, c) {
+  if (GETTONI[aud]) return GETTONI[aud];
+  var cache = CacheService.getScriptCache(), k = &#x27;g&#x27; + c.pub.slice(1, 9) + aud, v = cache.get(k);
+  if (!v) {
+    var t = Math.floor(adesso_().getTime() / 1000) + 43200;
+    var p = b64_(byteDi_(&#x27;{&quot;typ&quot;:&quot;JWT&quot;,&quot;alg&quot;:&quot;ES256&quot;}&#x27;)) + &#x27;.&#x27; + b64_(byteDi_(JSON.stringify({ aud: aud, exp: t, sub: c.sito || &#x27;https://github.com&#x27; })));
+    v = p + &#x27;.&#x27; + b64_(firma_(byteDi_(p), daB64_(c.priv)));
+    cache.put(k, v, 21600);
+  }
+  return GETTONI[aud] = v;
+}
+
+/* ===== cifratura degli avvisi (RFC 8291, 8188, 8292), curva P-256 ===== */
+function B_(h) { return BigInt(&#x27;0x&#x27; + h); }
+var CU = null;
+function cu_() {
+  return CU || (CU = {
+    p: B_(&#x27;ffffffff00000001000000000000000000000000ffffffffffffffffffffffff&#x27;), n: B_(&#x27;ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551&#x27;),
+    b: B_(&#x27;5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b&#x27;),
+    G: { x: B_(&#x27;6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296&#x27;), y: B_(&#x27;4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5&#x27;) },
+    z: BigInt(0), u: BigInt(1), d: BigInt(2), t: BigInt(3), q: BigInt(4), o: BigInt(8)
+  });
+}
+function mod_(a, m) { var r = a % m; return r &lt; cu_().z ? r + m : r; }
+function inverso_(a, m) {
+  var c = cu_(), x0 = c.z, x1 = c.u, b = m; a = mod_(a, m);
+  while (a &gt; c.u) { var q = a / b, t = b; b = a % b; a = t; t = x0; x0 = x1 - q * x0; x1 = t; }
+  return mod_(x1, m);
+}
+function doppio_(P) {
+  var c = cu_(), p = c.p; if (!P || P.y === c.z) return null;
+  var zz = P.z * P.z % p, M = c.t * mod_(P.x - zz, p) * (P.x + zz) % p, yy = P.y * P.y % p, S = c.q * P.x * yy % p;
+  var x = mod_(M * M - c.d * S, p);
+  return { x: x, y: mod_(M * (S - x) - c.o * yy * yy, p), z: c.d * P.y * P.z % p };
+}
+function somma_(P, Q) {
+  var c = cu_(), p = c.p; if (!P) return Q; if (!Q) return P;
+  var z1 = P.z * P.z % p, z2 = Q.z * Q.z % p, u1 = P.x * z2 % p, u2 = Q.x * z1 % p, s1 = P.y * z2 * Q.z % p, s2 = Q.y * z1 * P.z % p;
+  if (u1 === u2) return s1 === s2 ? doppio_(P) : null;
+  var h = mod_(u2 - u1, p), r = mod_(s2 - s1, p), hh = h * h % p, h3 = hh * h % p, v = u1 * hh % p, x = mod_(r * r - h3 - c.d * v, p);
+  return { x: x, y: mod_(r * (v - x) - s1 * h3, p), z: h * P.z * Q.z % p };
+}
+function per_(k, A) {
+  var c = cu_(), Q = { x: A.x, y: A.y, z: c.u }, R = null, s = k.toString(2);
+  for (var i = 0; i &lt; s.length; i++) { R = doppio_(R); if (s.charAt(i) === &#x27;1&#x27;) R = somma_(R, Q); }
+  var zi = inverso_(R.z, c.p), z2 = zi * zi % c.p;
+  return { x: R.x * z2 % c.p, y: R.y * z2 * zi % c.p };
+}
+function hex_(b) { return b.map(function (x) { return (&#x27;0&#x27; + x.toString(16)).slice(-2); }).join(&#x27;&#x27;); }
+function daHex_(h) { var o = []; for (var i = 0; i &lt; h.length; i += 2) o.push(parseInt(h.substr(i, 2), 16)); return o; }
+function trentadue_(n) { return daHex_((&#x27;0000000000000000000000000000000000000000000000000000000000000000&#x27; + n.toString(16)).slice(-64)); }
+function punto_(b) {
+  var c = cu_(), P = { x: B_(hex_(b.slice(1, 33))), y: B_(hex_(b.slice(33, 65))) };
+  if (b.length !== 65 || b[0] !== 4 || mod_(P.y * P.y - (P.x * P.x * P.x - c.t * P.x + c.b), c.p) !== c.z) throw new Error(&#x27;chiave del telefono non valida&#x27;);
+  return P;
+}
+function segreto_() { var c = cu_(), k; do { k = B_(hex_(caso_(32))); } while (k === c.z || k &gt;= c.n); return k; }
+function coppia_() { var k = segreto_(), P = per_(k, cu_().G); return { k: k, pub: [4].concat(trentadue_(P.x), trentadue_(P.y)) }; }
+function firma_(m, d) {
+  var c = cu_(), e = B_(hex_(sha_(m))), k = B_(hex_(d)), r, s;
+  do { var q = segreto_(); r = per_(q, c.G).x % c.n; s = inverso_(q, c.n) * ((e + r * k) % c.n) % c.n; } while (r === c.z || s === c.z);
+  return trentadue_(r).concat(trentadue_(s));
+}
+function cifra_(testo, ua, auth, eff, sale) {
+  var ecdh = trentadue_(per_(eff.k, punto_(ua)).x), ikm = hmac_(hmac_(auth, ecdh), byteDi_(&#x27;WebPush: info&#x27;).concat([0], ua, eff.pub, [1])), prk = hmac_(sale, ikm);
+  var cek = hmac_(prk, byteDi_(&#x27;Content-Encoding: aes128gcm&#x27;).concat([0, 1])).slice(0, 16), non = hmac_(prk, byteDi_(&#x27;Content-Encoding: nonce&#x27;).concat([0, 1])).slice(0, 12);
+  return sale.concat([0, 0, 16, 0, 65], eff.pub, gcm_(cek, non, testo.concat([2])));
+}
+var SB = null;
+function aesTabella_() {
+  var p = 1, q = 1; SB = []; SB[0] = 99;
+  do { p = (p ^ (p &lt;&lt; 1) ^ (p &amp; 128 ? 27 : 0)) &amp; 255; q ^= q &lt;&lt; 1; q ^= q &lt;&lt; 2; q ^= q &lt;&lt; 4; q &amp;= 255; if (q &amp; 128) q ^= 9;
+    var x = q ^ ((q &lt;&lt; 1) | (q &gt;&gt; 7)) ^ ((q &lt;&lt; 2) | (q &gt;&gt; 6)) ^ ((q &lt;&lt; 3) | (q &gt;&gt; 5)) ^ ((q &lt;&lt; 4) | (q &gt;&gt; 4)); SB[p] = (x ^ 99) &amp; 255; } while (p !== 1);
+}
+function aesChiavi_(k) {
+  if (!SB) aesTabella_();
+  var w = k.slice(), rc = 1;
+  for (var i = 16; i &lt; 176; i += 4) {
+    var t = w.slice(i - 4, i);
+    if (i % 16 === 0) { t = [SB[t[1]] ^ rc, SB[t[2]], SB[t[3]], SB[t[0]]]; rc = (rc &lt;&lt; 1) ^ (rc &amp; 128 ? 283 : 0); }
+    for (var j = 0; j &lt; 4; j++) w.push(w[i - 16 + j] ^ t[j]);
+  }
+  return w;
+}
+function aes_(w, b) {
+  var s = b.map(function (x, i) { return x ^ w[i]; }), x2 = function (a) { return ((a &lt;&lt; 1) ^ (a &amp; 128 ? 27 : 0)) &amp; 255; };
+  for (var r = 1; r &lt;= 10; r++) {
+    var t = []; for (var i = 0; i &lt; 16; i++) t[i] = SB[s[(i + 4 * (i % 4)) % 16]];
+    if (r &lt; 10) for (var c = 0; c &lt; 16; c += 4) {
+      var a = t.slice(c, c + 4), u = a[0] ^ a[1] ^ a[2] ^ a[3];
+      for (var j = 0; j &lt; 4; j++) t[c + j] = a[j] ^ u ^ x2(a[j] ^ a[(j + 1) % 4]);
+    }
+    s = t.map(function (x, i) { return x ^ w[r * 16 + i]; });
+  }
+  return s;
+}
+function gcm_(k, non, m) {
+  var w = aesChiavi_(k), H = aes_(w, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), out = [], n = 2;
+  var blocco = function (i) { return aes_(w, non.concat([(i &gt;&gt;&gt; 24) &amp; 255, (i &gt;&gt;&gt; 16) &amp; 255, (i &gt;&gt;&gt; 8) &amp; 255, i &amp; 255])); };
+  for (var i = 0; i &lt; m.length; i += 16) { var ks = blocco(n++); for (var j = 0; j &lt; 16 &amp;&amp; i + j &lt; m.length; j++) out.push(m[i + j] ^ ks[j]); }
+  var g = out.slice(); while (g.length % 16) g.push(0);
+  var L = out.length * 8; g = g.concat([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (L &gt;&gt;&gt; 24) &amp; 255, (L &gt;&gt;&gt; 16) &amp; 255, (L &gt;&gt;&gt; 8) &amp; 255, L &amp; 255]);
+  var y = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (i = 0; i &lt; g.length; i += 16) {
+    for (j = 0; j &lt; 16; j++) y[j] ^= g[i + j];
+    var z = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], v = H.slice();
+    for (var b = 0; b &lt; 128; b++) {
+      if ((y[b &gt;&gt; 3] &gt;&gt; (7 - (b &amp; 7))) &amp; 1) for (j = 0; j &lt; 16; j++) z[j] ^= v[j];
+      var c = v[15] &amp; 1; for (j = 15; j &gt; 0; j--) v[j] = (v[j] &gt;&gt; 1) | ((v[j - 1] &amp; 1) &lt;&lt; 7); v[0] &gt;&gt;= 1; if (c) v[0] ^= 225;
+    }
+    y = z;
+  }
+  var e0 = blocco(1);
+  return out.concat(y.map(function (x, i) { return x ^ e0[i]; }));
+}
+/* i byte di Google vanno da -128 a 127: qui si lavora sempre da 0 a 255 */
+function senzaSegno_(b) { return Array.prototype.map.call(b, function (x) { return x &amp; 255; }); }
+function conSegno_(b) { return b.map(function (x) { return x &gt; 127 ? x - 256 : x; }); }
+function byteDi_(s) { return senzaSegno_(Utilities.newBlob(s).getBytes()); }
+function sha_(b) { return senzaSegno_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, conSegno_(b))); }
+function hmac_(k, m) { return senzaSegno_(Utilities.computeHmacSha256Signature(conSegno_(m), conSegno_(k))); }
+function b64_(b) { return Utilities.base64EncodeWebSafe(conSegno_(b)).replace(/=+$/, &#x27;&#x27;); }
+function daB64_(s) { try { s = String(s).replace(/=+$/, &#x27;&#x27;); while (s.length % 4) s += &#x27;=&#x27;; return senzaSegno_(Utilities.base64DecodeWebSafe(s)); } catch (e) { return []; } }
+var SEME = 0;
+function caso_(n) { var o = []; while (o.length &lt; n) o = o.concat(sha_(byteDi_(Utilities.getUuid() + &#x27;|&#x27; + Utilities.getUuid() + &#x27;|&#x27; + adesso_().getTime() + &#x27;|&#x27; + (SEME++)))); return o.slice(0, n); }
+
+/* ===== copia di sicurezza, una al giorno, le ultime 30 ===== */
+function principale_() { var a = DriveApp.getFoldersByName(CARTELLA); return a.hasNext() ? a.next() : DriveApp.getRootFolder().createFolder(CARTELLA); }
+function cartella_() { var su = principale_(), b = su.getFoldersByName(SOTTOCARTELLA); return b.hasNext() ? b.next() : su.createFolder(SOTTOCARTELLA); }
+function copia_() {
+  carica_(); var oggi = oggi_(); if (!cfg_() || D.copia === oggi) return;
+  try {
+    var c = cartella_(), nome = &#x27;Nagatomo - copia del &#x27; + oggi + &#x27;.json&#x27;;
+    c.createFile(nome, JSON.stringify(D), &#x27;application/json&#x27;);
+    var f = c.getFiles(), L = []; while (f.hasNext()) { var x = f.next(); if (/^Nagatomo - copia del /.test(x.getName())) L.push(x); }
+    L.sort(function (x, y) { return x.getName() &lt; y.getName() ? 1 : -1; }).slice(30).forEach(function (x) { x.setTrashed(true); });
+    props_().setProperty(&#x27;copia&#x27;, oggi);
+  } catch (e) { console.error(e); }
+}
+/* Da eseguire a mano solo se i dati sono andati persi: rimette l&#x27;ultima copia. */
+function ripristina() {
+  var f = cartella_().getFiles(), m = null; while (f.hasNext()) { var x = f.next(); if (/^Nagatomo - copia del /.test(x.getName()) &amp;&amp; (!m || x.getName() &gt; m.getName())) m = x; }
+  if (!m) throw new Error(&#x27;Non trovo nessuna copia.&#x27;);
+  var o = JSON.parse(m.getBlob().getDataAsString()); if (!o.cfg) throw new Error(&#x27;Copia non valida.&#x27;);
+  var L = LockService.getScriptLock(); L.waitLock(20000);
+  try { props_().deleteAllProperties(); props_().setProperties(o); } finally { L.releaseLock(); }
+  console.log(&#x27;Rimessa la copia: &#x27; + m.getName());
+}
+
+/* ===== da eseguire una volta sola ===== */
+function prepara() {
+  var eff = coppia_(), k2 = coppia_();
+  var uguali = per_(eff.k, punto_(k2.pub)).x === per_(k2.k, punto_(eff.pub)).x;
+  conBlocco_(function () {
+    if (!cfg_()) {
+      var v = coppia_();
+      scrivi_(&#x27;cfg&#x27;, { v: 1, rev: 1, pub: b64_(v.pub), priv: b64_(trentadue_(v.k)), numero: &#x27;&#x27;, sito: &#x27;&#x27; });
+      scrivi_(&#x27;persone&#x27;, [{ id: &#x27;alice&#x27;, nome: &#x27;Alice&#x27;, cod: codiceNuovo_(12), base: 0, alice: 1 }]); scrivi_(&#x27;eventi&#x27;, []);
+    }
+    var c = cfg_(); c.prova = uguali ? &#x27;ok&#x27; : &#x27;guasto&#x27;; if (SITO) c.sito = SITO; scrivi_(&#x27;cfg&#x27;, c);
+  });
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === &#x27;giro&#x27;) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger(&#x27;giro&#x27;).timeBased().everyMinutes(10).create();
+  var c = principale_(), nome = &#x27;COLLEGAMENTO DI ALICE (non darlo ad altri).txt&#x27;, f = c.getFilesByName(nome); while (f.hasNext()) f.next().setTrashed(true);
+  carica_(); var k = laAlice_().cod;
+  c.createFile(nome, (SITO ? SITO + &#x27;?c=&#x27; + k + &#x27;\n\nQuesto e\&#x27; il collegamento di Alice&#x27; : &#x27;Codice di Alice: &#x27; + k + &#x27;\n\nQuesto e\&#x27; il codice di Alice&#x27;) + &#x27; per l\&#x27;app Nagatomo. Serve a creare e a cancellare gli eventi: va mandato solo a lei.\n&#x27;);
+  console.log(uguali ? &#x27;Tutto a posto. Adesso tocca &quot;Esegui il deployment&quot;.&#x27; : &#x27;Dati pronti, ma gli avvisi non funzionano: fammi una foto di questa pagina.&#x27;);
+}
+/* Da eseguire a mano solo se il codice di Alice e&#x27; finito in mani sbagliate. */
+function nuovoCodiceDiAlice() {
+  conBlocco_(function () { var L = persone_(); L.forEach(function (p) { if (p.alice) p.cod = codiceNuovo_(12); }); scrivi_(&#x27;persone&#x27;, L); togli_(&#x27;av_&#x27; + laAlice_().id); });
+  prepara();
+}
+</textarea></details></main>
+<script>
+const c=document.getElementById('c'),t=document.getElementById('t'),e=document.getElementById('esito');
+c.addEventListener('click',async()=>{let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){const d=document.querySelector('details'),a=d.open;d.open=true;t.focus();t.select();t.setSelectionRange(0,t.value.length);ok=document.execCommand('copy');if(ok){d.open=a;c.focus()}}e.textContent=ok?'Codice copiato.':'Non riesco a copiarlo: usa il riquadro in fondo alla pagina.'});
+</script></body></html>
