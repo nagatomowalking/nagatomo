@@ -3,7 +3,7 @@
 <style>*{box-sizing:border-box}body{margin:0;font:1.125rem/1.5 system-ui,sans-serif;color:#000;background:#fff}main{max-width:34rem;margin:auto;padding:1.4rem 1.1rem 4rem}h1{font-size:1.7rem;line-height:1.2;margin:0 0 .6rem}h2{font-size:1.15rem;margin:0}p{margin:.2rem 0 0}
 button{width:100%;min-height:3.6rem;border:0;border-radius:.6rem;background:#C23025;color:#fff;font-family:inherit;font-weight:700;font-size:1.25rem;margin:1.2rem 0 .4rem}#esito{min-height:1.8rem;font-weight:700}ol{padding-left:1.7rem}li{margin:1.2rem 0}li::marker{font-weight:700;color:#C23025}a{color:#000;font-weight:700}summary{font-weight:700;padding:.8rem 0}textarea{width:100%;height:14rem;font:13px/1.4 monospace}</style></head>
 <body><main><h1>La parte di Google</h1><p>Qui stanno gli eventi, le risposte e gli avvisi. Si prepara una volta sola, dal telefono di Alice, con gli stessi passi di MEMORAM.</p>
-<p><b>Codice aggiornato: 29 dicembre, ore 14:10</b></p>
+<p><b>Codice aggiornato: 29 dicembre, ore 14:21</b></p>
 <button id="c">Copia il codice</button><p id="esito" role="status"></p><ol><li><h2>Copia il codice</h2><p>Tocca il pulsante rosso qui sopra. Deve comparire «Codice copiato».</p></li><li><h2>Apri il sito degli script di Google</h2><p>Tocca <a href='https://script.google.com' target='_blank' rel='noopener'>script.google.com</a>. Se chiede di entrare, usa l'account Google di Alice. Se la pagina è scomoda, apri il menu di Chrome con i tre puntini e tocca «Sito desktop».</p></li><li><h2>Crea il progetto</h2><p>Tocca «Nuovo progetto». Poi tocca il titolo in alto e chiamalo Nagatomo.</p></li><li><h2>Incolla il codice</h2><p>Cancella le poche righe che trovi, tieni premuto nello spazio vuoto e tocca «Incolla». Poi salva con il dischetto.</p></li><li><h2>Preparalo</h2><p>Nella casella accanto a «Debug» scegli «prepara», poi tocca «Esegui».</p></li><li><h2>Dai il permesso</h2><p>Tocca «Rivedi autorizzazioni» e scegli l'account di Alice. Google avvisa che l'app non è verificata: è il codice che hai appena incollato. Tocca «Avanzate», poi «Vai a Nagatomo (non sicuro)», poi «Consenti».</p></li><li><h2>Controlla</h2><p>In basso deve comparire «Tutto a posto». Se c'è scritto altro, fermati e manda una foto in chat.</p></li><li><h2>Pubblica</h2><p>Tocca «Esegui il deployment», poi «Nuovo deployment». Tocca l'ingranaggio accanto a «Seleziona tipo» e scegli «Applicazione web».</p></li><li><h2>Le due scelte</h2><p>«Esegui come»: Me. «Utenti autorizzati ad accedere»: Chiunque. Attento a non scegliere «Chiunque con un Account Google».</p></li><li><h2>Manda l'indirizzo</h2><p>Tocca «Esegui il deployment» e copia l'indirizzo dell'applicazione web, quello che finisce con /exec. Alberto lo incolla nella chat.</p></li></ol>
 <details><summary>Se il pulsante non copia</summary><p>Tieni premuto sul testo qui sotto, tocca «Seleziona tutto», poi «Copia».</p><textarea id="t" readonly spellcheck="false">/*
  NAGATOMO WALKING RACE&amp;MORE - dati e avvisi dell&#x27;app
@@ -16,8 +16,61 @@ var SITO = &#x27;https://nagatomowalking.github.io/nagatomo/&#x27;;
 var FUSO = &#x27;Europe/Rome&#x27;;
 var CARTELLA = &#x27;NAGATOMO - APP DEL GRUPPO (non cancellare)&#x27;;
 var SOTTOCARTELLA = &#x27;COPIE AUTOMATICHE&#x27;;
-var DALLE = 9, ALLE = 20, RIASSUNTO = 19;
 var ALFABETO = &#x27;23456789ABCDEFGHJKMNPQRSTUVWXYZ&#x27;;
+
+/* ===== regole: orari, promemoria e testi degli avvisi =====
+ Sono solo dati. Ogni ora lo script rilegge &quot;regole.json&quot; dal sito dell&#x27;app: per cambiare
+ un testo, un orario o un promemoria non serve toccare questo codice. Se il sito non risponde
+ o un valore non va bene, restano queste. */
+var REGOLE = /*R*/{
+ &quot;dalle&quot;: 9, &quot;alle&quot;: 20, &quot;riassunto&quot;: 19, &quot;attesa&quot;: 10,
+ &quot;cambi&quot;: [[&quot;data&quot;, [&quot;dal&quot;, &quot;al&quot;]], [&quot;luogo&quot;, [&quot;luogo&quot;]], [&quot;partenza&quot;, [&quot;partenza&quot;], &quot;ora&quot;], [&quot;costo&quot;, [&quot;cViaggio&quot;, &quot;circaViaggio&quot;, &quot;cIscrizione&quot;, &quot;iscrizione&quot;, &quot;cDormire&quot;, &quot;circaDormire&quot;, &quot;dormire&quot;, &quot;cMangiare&quot;, &quot;circaMangiare&quot;, &quot;mangiare&quot;]], [&quot;termine&quot;, [&quot;termine&quot;]]],
+ &quot;programmi&quot;: [
+  { &quot;k&quot;: &quot;manca2&quot;, &quot;rif&quot;: &quot;termine&quot;, &quot;da&quot;: -2, &quot;fino&quot;: -2, &quot;chi&quot;: &quot;muti&quot;, &quot;nuovi&quot;: false },
+  { &quot;k&quot;: &quot;manca0&quot;, &quot;rif&quot;: &quot;termine&quot;, &quot;da&quot;: 0, &quot;fino&quot;: 0, &quot;chi&quot;: &quot;muti&quot;, &quot;nuovi&quot;: false },
+  { &quot;k&quot;: &quot;scegli&quot;, &quot;rif&quot;: &quot;termine&quot;, &quot;da&quot;: 1, &quot;fino&quot;: 999, &quot;chi&quot;: &quot;forse&quot; },
+  { &quot;k&quot;: &quot;tocca&quot;, &quot;rif&quot;: &quot;termine&quot;, &quot;da&quot;: 1, &quot;fino&quot;: 999, &quot;chi&quot;: &quot;alice&quot;, &quot;fase&quot;: &quot;aperta&quot; },
+  { &quot;k&quot;: &quot;parte&quot;, &quot;rif&quot;: &quot;dal&quot;, &quot;da&quot;: -3, &quot;fino&quot;: -1, &quot;chi&quot;: &quot;si&quot;, &quot;fase&quot;: &quot;confermata&quot;, &quot;nuovi&quot;: false }
+ ],
+ &quot;testi&quot;: {
+  &quot;nuovo&quot;: [&quot;Nuovo evento di {alice}&quot;, &quot;{titolo}. Ci sei?{aperto| Rispondi entro |.}&quot;],
+  &quot;manca2&quot;: [&quot;Manca la tua risposta&quot;, &quot;{titolo}: puoi rispondere fino a {termine}.&quot;],
+  &quot;manca0&quot;: [&quot;Manca la tua risposta&quot;, &quot;{titolo}: oggi \u00e8 l&#x27;ultimo giorno per rispondere.&quot;],
+  &quot;scegli&quot;: [&quot;Adesso scegli&quot;, &quot;{titolo}: avevi risposto \u00abForse\u00bb. Ci sei o no?&quot;],
+  &quot;tocca&quot;: [&quot;Adesso decidi tu&quot;, &quot;{titolo}: il termine per rispondere \u00e8 scaduto.&quot;],
+  &quot;conf&quot;: [&quot;Confermato&quot;, &quot;{titolo}: {alice} ha confermato l&#x27;evento. Apri la scheda per i dettagli.&quot;],
+  &quot;ann&quot;: [&quot;Annullato&quot;, &quot;{titolo}: {alice} ha annullato l&#x27;evento.&quot;],
+  &quot;cambiato&quot;: [&quot;\u00c8 cambiato qualcosa&quot;, &quot;{titolo}. Novit\u00e0: {cosa}. Guarda la scheda.&quot;],
+  &quot;sposta&quot;: [&quot;Nuovo termine&quot;, &quot;{titolo}: puoi rispondere fino a {termine}.&quot;],
+  &quot;canc&quot;: [&quot;Evento cancellato&quot;, &quot;{titolo} non \u00e8 pi\u00f9 in calendario.&quot;],
+  &quot;dopo&quot;: [&quot;{nome} ha risposto&quot;, &quot;{titolo}: ha risposto \u00ab{risposta}\u00bb.&quot;],
+  &quot;dopo_cambio&quot;: [&quot;{nome} ha cambiato risposta&quot;, &quot;{titolo}: ha risposto \u00ab{risposta}\u00bb.&quot;],
+  &quot;parte&quot;: [&quot;Si parte {fra}&quot;, &quot;{titolo}. {partenza|Partenza: |.|Guarda la scheda.}&quot;],
+  &quot;parte_ritrovo&quot;: [&quot;Ci vediamo {fra}&quot;, &quot;{titolo}{partenza|, ore }{luogo|. }.&quot;],
+  &quot;riass&quot;: [&quot;Hanno risposto in {n}&quot;, &quot;{nomi}.&quot;],
+  &quot;riass_uno&quot;: [&quot;Ha risposto {nomi}&quot;, &quot;Apri Gestione per vedere chi manca.&quot;],
+  &quot;prova&quot;: [&quot;Avvisi accesi&quot;, &quot;Funziona: da adesso gli avvisi del gruppo arrivano qui.&quot;]
+ }
+}/*R*/;
+function regole_() {
+  var R = {}, S = leggi_(&#x27;regole&#x27;, {}); Object.keys(REGOLE).forEach(function (k) { R[k] = S[k] === undefined ? REGOLE[k] : S[k]; });
+  var T = {}; [REGOLE.testi, S.testi || {}].forEach(function (x) { Object.keys(x).forEach(function (k) { T[k] = x[k]; }); }); R.testi = T; return R;
+}
+/* tiene solo i valori che hanno la forma giusta: un errore nel file non puo&#x27; fermare gli avvisi */
+function regoleBuone_(o) {
+  var R = {}, int = function (k, a, b) { if (typeof o[k] === &#x27;number&#x27; &amp;&amp; o[k] % 1 === 0 &amp;&amp; o[k] &gt;= a &amp;&amp; o[k] &lt;= b) R[k] = o[k]; }, tok = function (s) { return typeof s === &#x27;string&#x27; &amp;&amp; /^[a-zA-Z0-9_]{1,24}$/.test(s); };
+  if (!o || typeof o !== &#x27;object&#x27;) return R;
+  int(&#x27;dalle&#x27;, 6, 12); int(&#x27;alle&#x27;, 13, 22); int(&#x27;riassunto&#x27;, 7, 21); int(&#x27;attesa&#x27;, 0, 120);
+  if (Array.isArray(o.cambi) &amp;&amp; o.cambi.length &lt;= 30 &amp;&amp; o.cambi.every(function (c) { return Array.isArray(c) &amp;&amp; typeof c[0] === &#x27;string&#x27; &amp;&amp; c[0].length &lt; 40 &amp;&amp; Array.isArray(c[1]) &amp;&amp; c[1].every(tok); })) R.cambi = o.cambi;
+  if (Array.isArray(o.programmi) &amp;&amp; o.programmi.length &lt;= 30 &amp;&amp; o.programmi.every(function (p) { return p &amp;&amp; tok(p.k) &amp;&amp; [&#x27;termine&#x27;, &#x27;dal&#x27;, &#x27;al&#x27;, &#x27;creato&#x27;].indexOf(p.rif) &gt;= 0 &amp;&amp; typeof p.da === &#x27;number&#x27; &amp;&amp; typeof p.fino === &#x27;number&#x27; &amp;&amp; [&#x27;muti&#x27;, &#x27;forse&#x27;, &#x27;si&#x27;, &#x27;no&#x27;, &#x27;alice&#x27;, &#x27;tutti&#x27;, &#x27;risposto&#x27;].indexOf(p.chi) &gt;= 0; })) R.programmi = o.programmi;
+  if (o.testi &amp;&amp; typeof o.testi === &#x27;object&#x27;) { R.testi = {}; Object.keys(o.testi).slice(0, 80).forEach(function (k) { var x = o.testi[k]; if (tok(k) &amp;&amp; (x === null || (Array.isArray(x) &amp;&amp; x.length === 2 &amp;&amp; x.every(function (y) { return typeof y === &#x27;string&#x27; &amp;&amp; y.length &gt; 0 &amp;&amp; y.length &lt;= 300; })))) R.testi[k] = x; }); }
+  return R;
+}
+function aggiornaRegole_(subito) {
+  carica_(); var c = cfg_(), ora = adesso_().getTime(); if (!c || !c.sito || (!subito &amp;&amp; ora - (+D.regoleIl || 0) &lt; 3600000)) return;
+  var o = null; try { var r = UrlFetchApp.fetch(c.sito + &#x27;regole.json?t=&#x27; + Math.floor(ora / 60000), { muteHttpExceptions: true }); if (r.getResponseCode() === 200) o = JSON.parse(r.getContentText()); } catch (e) { console.warn(&#x27;regole: &#x27; + e); }
+  conBlocco_(function () { if (o) { var b = regoleBuone_(o); if (JSON.stringify(b) !== JSON.stringify(leggi_(&#x27;regole&#x27;, null))) scrivi_(&#x27;regole&#x27;, b); } D.regoleIl = String(ora); W.regoleIl = String(ora); });
+}
 
 /* ===== memoria: proprieta&#x27; dello script, a pezzi da 8500 caratteri ===== */
 var D = {}, W = {}, X = {};
@@ -83,7 +136,18 @@ function scaduto_(e) { return e.termine &lt; oggi_(); }
 function testo_(s, n) { return String(s === undefined || s === null ? &#x27;&#x27; : s).replace(/[\u0000-\u0008\u000b-\u001f]/g, &#x27; &#x27;).trim().slice(0, n); }
 function data_(s) { return /^20\d\d-\d\d-\d\d$/.test(s) &amp;&amp; !isNaN(utc_(s)) ? s : null; }
 function numero_(x, max) { return typeof x === &#x27;number&#x27; &amp;&amp; isFinite(x) &amp;&amp; x &gt;= 0 &amp;&amp; x &lt;= max ? x : null; }
-function uno_(x, l, d) { return l.indexOf(x) &gt;= 0 ? x : d; }
+function scelta_(x, d) { return typeof x === &#x27;string&#x27; &amp;&amp; /^[a-z0-9]{2,16}$/.test(x) ? x : d; }
+/* i campi che questo codice non conosce: testo, numeri, si&#x27;/no o brevi elenchi. null toglie il campo */
+function altri_(v, noti, prima, max) {
+  var o = {}, buono = function (y) { return typeof y === &#x27;number&#x27; ? isFinite(y) : typeof y === &#x27;boolean&#x27; || typeof y === &#x27;string&#x27;; }, pul = function (y, n) { return typeof y === &#x27;string&#x27; ? testo_(y, n) : y; };
+  [prima || {}, v || {}].forEach(function (s) {
+    Object.keys(s).forEach(function (k) {
+      if (noti.indexOf(k) &gt;= 0 || !/^[a-zA-Z][a-zA-Z0-9]{0,23}$/.test(k)) return; var y = s[k];
+      if (y === null) delete o[k]; else if (buono(y)) o[k] = pul(y, 1000); else if (Array.isArray(y) &amp;&amp; y.length &lt;= 30 &amp;&amp; y.every(buono)) o[k] = y.map(function (z) { return pul(z, 200); });
+    });
+  });
+  return Object.keys(o).length &lt;= 40 &amp;&amp; JSON.stringify(o).length &lt;= max ? o : null;
+}
 function link_(s) { s = testo_(s, 500); if (!s) return &#x27;&#x27;; if (!/^https?:\/\//i.test(s)) s = &#x27;https://&#x27; + s; return /^https?:\/\/[^\s&quot;&#x27;&lt;&gt;]+$/i.test(s) ? s : &#x27;&#x27;; }
 function idOk_(s) { return typeof s === &#x27;string&#x27; &amp;&amp; /^[a-z0-9]{4,24}$/.test(s) ? s : null; }
 
@@ -102,10 +166,10 @@ function chi_(cod) {
 function stato_(io) {
   var cfg = cfg_(), av = leggi_(&#x27;av_&#x27; + io.id, {});
   return {
-    ok: true, v: VERSIONE, rev: cfg.rev || 0, oggi: oggi_(), pub: cfg.pub, numero: cfg.numero || &#x27;&#x27;,
-    io: { id: io.id, nome: io.nome, alice: !!io.alice, base: io.base || 0, avvisi: av.on === undefined ? null : av.on, telefoni: (av.s || []).map(function (s) { return impronta_(s.e); }) },
+    ok: true, v: VERSIONE, rev: cfg.rev || 0, oggi: oggi_(), pub: cfg.pub, numero: cfg.numero || &#x27;&#x27;, x: cfg.x || {},
+    io: { id: io.id, nome: io.nome, alice: !!io.alice, base: io.base || 0, avvisi: av.on === undefined ? null : av.on, telefoni: (av.s || []).map(function (s) { return impronta_(s.e); }), mio: leggi_(&#x27;mi_&#x27; + io.id, {}) },
     persone: persone_().map(function (p) {
-      var o = { id: p.id, nome: p.nome }; if (p.alice) o.alice = true; if (p.via) o.via = true;
+      var o = { id: p.id, nome: p.nome }; if (p.alice) o.alice = true; if (p.via) o.via = true; if (p.x) o.x = p.x;
       if (io.alice) { o.cod = p.via ? &#x27;&#x27; : p.cod; o.base = p.base || 0; }
       return o;
     }),
@@ -164,7 +228,8 @@ var AZIONI = {
     var tardi = scaduto_(e); if (tardi &amp;&amp; q.r === &#x27;forse&#x27;) return { err: &#x27;scegli&#x27; };
     var R = risposte_(e.id), prima = R[io.id];
     var n = { r: q.r, o: q.r === &#x27;si&#x27; ? Math.floor(numero_(q.o, 6) || 0) : 0, p: q.r === &#x27;si&#x27; &amp;&amp; (e.percorsi || []).indexOf(q.p) &gt;= 0 ? q.p : null, t: oggi_() };
-    if (prima &amp;&amp; prima.r === n.r &amp;&amp; prima.o === n.o &amp;&amp; prima.p === n.p) return { uguale: 1 };
+    if (q.x !== undefined || (prima &amp;&amp; prima.x)) { var x = altri_(q.x, [], prima &amp;&amp; prima.x, 800); if (!x) return { err: &#x27;dati&#x27; }; if (Object.keys(x).length) n.x = x; }
+    if (prima &amp;&amp; prima.r === n.r &amp;&amp; prima.o === n.o &amp;&amp; prima.p === n.p &amp;&amp; JSON.stringify(prima.x) === JSON.stringify(n.x)) return { uguale: 1 };
     if (prima &amp;&amp; prima.r === n.r) n.t = prima.t;
     R[io.id] = n; scrivi_(&#x27;ri_&#x27; + e.id, R);
     if (io.alice) return {};
@@ -186,27 +251,31 @@ var AZIONI = {
     var l = (av.s || []).filter(function (x) { return x.e !== sub.e; }); l.push(sub);
     scrivi_(k, { on: true, s: l.slice(-6) });
     return q.zitto ? {} : { prova: sub };
-  }
+  },
+  /* appunti di ognuno, per funzioni future: li vede solo lui */
+  mio: function (q, io) { var x = altri_(q.x, [], leggi_(&#x27;mi_&#x27; + io.id, {}), 2000); if (!x) return { err: &#x27;dati&#x27; }; scrivi_(&#x27;mi_&#x27; + io.id, x); return {}; }
 };
 
 var SOLO_ALICE = {
   evento: function (q) {
     var v = q.e || {}, id = idOk_(v.id); if (!id) return { err: &#x27;richiesta&#x27; };
     var vecchio = evento_(id), rit = v.tipo === &#x27;ritrovo&#x27;;
-    var perc = (Array.isArray(v.percorsi) ? v.percorsi : []).filter(function (x) { return numero_(x, 999) &gt; 0; }).slice(0, 4);
+    var perc = (Array.isArray(v.percorsi) ? v.percorsi : []).filter(function (x) { return numero_(x, 999) &gt; 0; }).slice(0, 12);
     var e = {
-      id: id, tipo: rit ? &#x27;ritrovo&#x27; : &#x27;camminata&#x27;, titolo: testo_(v.titolo, 80), luogo: testo_(v.luogo, 120),
+      id: id, tipo: scelta_(v.tipo, &#x27;camminata&#x27;), titolo: testo_(v.titolo, 80), luogo: testo_(v.luogo, 120),
       dal: data_(v.dal), al: data_(rit ? v.dal : v.al || v.dal), partenza: testo_(v.partenza, 120), rientro: rit ? &#x27;&#x27; : testo_(v.rientro, 120),
-      mezzo: uno_(v.mezzo, [&#x27;auto&#x27;, &#x27;treno&#x27;, &#x27;aereo&#x27;], &#x27;auto&#x27;), cViaggio: numero_(v.cViaggio, 99999), nViaggio: testo_(v.nViaggio, 300), circaViaggio: !!v.circaViaggio,
-      iscrizione: uno_(v.iscrizione, [&#x27;ognuno&#x27;, &#x27;alice&#x27;, &#x27;no&#x27;], &#x27;ognuno&#x27;), cIscrizione: numero_(v.cIscrizione, 99999),
-      comprendeV: (Array.isArray(v.comprendeV) ? v.comprendeV : []).filter(function (x) { return /^[a-z]{3,14}$/.test(x); }).slice(0, 12), comprende: testo_(v.comprende, 200),
+      mezzo: scelta_(v.mezzo, &#x27;auto&#x27;), cViaggio: numero_(v.cViaggio, 99999), nViaggio: testo_(v.nViaggio, 300), circaViaggio: !!v.circaViaggio,
+      iscrizione: scelta_(v.iscrizione, &#x27;ognuno&#x27;), cIscrizione: numero_(v.cIscrizione, 99999),
+      comprendeV: (Array.isArray(v.comprendeV) ? v.comprendeV : []).filter(function (x) { return /^[a-z]{3,14}$/.test(x); }).slice(0, 30), comprende: testo_(v.comprende, 200),
       linkIsc: link_(v.linkIsc), sito: link_(v.sito),
-      dormire: uno_(v.dormire, [&#x27;no&#x27;, &#x27;ognuno&#x27;, &#x27;alice&#x27;], &#x27;no&#x27;), cDormire: numero_(v.cDormire, 99999), nDormire: testo_(v.nDormire, 300), circaDormire: !!v.circaDormire,
-      mangiare: uno_(v.mangiare, [&#x27;compreso&#x27;, &#x27;ristorante&#x27;, &#x27;sacco&#x27;], &#x27;ristorante&#x27;), cMangiare: numero_(v.cMangiare, 99999), nMangiare: testo_(v.nMangiare, 300), circaMangiare: !!v.circaMangiare,
+      dormire: scelta_(v.dormire, &#x27;no&#x27;), cDormire: numero_(v.cDormire, 99999), nDormire: testo_(v.nDormire, 300), circaDormire: !!v.circaDormire,
+      mangiare: scelta_(v.mangiare, &#x27;ristorante&#x27;), cMangiare: numero_(v.cMangiare, 99999), nMangiare: testo_(v.nMangiare, 300), circaMangiare: !!v.circaMangiare,
       termine: data_(v.termine), percorsi: perc, minimo: Math.floor(numero_(v.minimo, 999) || 0) || null, note: testo_(v.note, 1000),
       domande: vecchio ? vecchio.domande : [], fase: vecchio ? vecchio.fase : &#x27;aperta&#x27;, inv: vecchio ? vecchio.inv || {} : {}, creato: vecchio ? vecchio.creato : oggi_()
     };
     if (vecchio &amp;&amp; vecchio.conf) e.conf = vecchio.conf;
+    var piu = altri_(v, Object.keys(e).concat([&#x27;conf&#x27;, &#x27;risposte&#x27;]), vecchio, 3000); if (!piu) return { err: &#x27;dati&#x27; };
+    Object.keys(piu).forEach(function (k) { e[k] = piu[k]; });
     if (!e.titolo || !e.dal || !e.al || !e.termine || e.al &lt; e.dal || e.termine &gt;= e.dal) return { err: &#x27;dati&#x27; };
     var L = idEventi_();
     if (!vecchio) {
@@ -216,21 +285,18 @@ var SOLO_ALICE = {
       return { nuovo: id };
     }
     var cosa = [], div = function (l) { return l.some(function (k) { return JSON.stringify(e[k]) !== JSON.stringify(vecchio[k]); }); };
-    if (div([&#x27;dal&#x27;, &#x27;al&#x27;])) cosa.push(&#x27;data&#x27;);
-    if (div([&#x27;luogo&#x27;])) cosa.push(&#x27;luogo&#x27;);
-    if (div([&#x27;partenza&#x27;])) cosa.push(rit ? &#x27;ora&#x27; : &#x27;partenza&#x27;);
-    if (div([&#x27;cViaggio&#x27;, &#x27;circaViaggio&#x27;, &#x27;cIscrizione&#x27;, &#x27;iscrizione&#x27;, &#x27;cDormire&#x27;, &#x27;circaDormire&#x27;, &#x27;dormire&#x27;, &#x27;cMangiare&#x27;, &#x27;circaMangiare&#x27;, &#x27;mangiare&#x27;])) cosa.push(&#x27;costo&#x27;);
-    if (div([&#x27;termine&#x27;])) { cosa.push(&#x27;termine&#x27;); delete e.inv.due; delete e.inv.zero; delete e.inv.scad; }
-    if (div([&#x27;dal&#x27;])) delete e.inv.parte;
+    regole_().cambi.forEach(function (c) { if (div(c[1])) cosa.push(rit &amp;&amp; c[2] || c[0]); });
+    if (div([&#x27;termine&#x27;])) dimentica_(e, [&#x27;termine&#x27;]);
+    if (div([&#x27;dal&#x27;, &#x27;al&#x27;])) dimentica_(e, [&#x27;dal&#x27;, &#x27;al&#x27;]);
     if (div([&#x27;percorsi&#x27;])) { var R = risposte_(id); Object.keys(R).forEach(function (p) { if (R[p].p &amp;&amp; perc.indexOf(R[p].p) &lt; 0) R[p].p = null; }); scrivi_(&#x27;ri_&#x27; + id, R); }
     scrivi_(&#x27;ev_&#x27; + id, e);
-    if (cosa.length &amp;&amp; !passato_(e) &amp;&amp; e.fase !== &#x27;annullata&#x27;) accoda_(&#x27;cambiato&#x27;, id, null, { cosa: cosa }, 10);
+    if (cosa.length &amp;&amp; !passato_(e) &amp;&amp; e.fase !== &#x27;annullata&#x27;) accoda_(&#x27;cambiato&#x27;, id, null, { cosa: cosa }, regole_().attesa);
     return { nuovo: id };
   },
   decidi: function (q) {
     var e = evento_(q.e); if (!e) return { err: &#x27;sparito&#x27; };
     if (passato_(e)) return { err: &#x27;passato&#x27; };
-    var f = uno_(q.f, [&#x27;aperta&#x27;, &#x27;confermata&#x27;, &#x27;annullata&#x27;], null); if (!f) return { err: &#x27;richiesta&#x27; };
+    var f = [&#x27;aperta&#x27;, &#x27;confermata&#x27;, &#x27;annullata&#x27;].indexOf(q.f) &gt;= 0 ? q.f : null; if (!f) return { err: &#x27;richiesta&#x27; };
     if (e.fase === f) return { uguale: 1 };
     if (f === &#x27;confermata&#x27; &amp;&amp; e.minimo) {
       var R = risposte_(e.id), n = 0; attive_().forEach(function (p) { var r = R[p.id]; if (r &amp;&amp; r.r === &#x27;si&#x27;) n += 1 + (r.o || 0); });
@@ -246,7 +312,7 @@ var SOLO_ALICE = {
     var e = evento_(q.e), t = data_(q.t); if (!e) return { err: &#x27;sparito&#x27; };
     if (!t || t &gt;= e.dal) return { err: &#x27;dati&#x27; };
     if (t === e.termine) return { uguale: 1 };
-    e.termine = t; delete e.inv.due; delete e.inv.zero; delete e.inv.scad; scrivi_(&#x27;ev_&#x27; + e.id, e);
+    e.termine = t; dimentica_(e, [&#x27;termine&#x27;]); scrivi_(&#x27;ev_&#x27; + e.id, e);
     var R = risposte_(e.id), a = attive_().filter(function (p) { return !p.alice &amp;&amp; (!R[p.id] || R[p.id].r === &#x27;forse&#x27;); }).map(function (p) { return p.id; });
     if (!scaduto_(e) &amp;&amp; a.length) accoda_(&#x27;sposta&#x27;, e.id, a);
     return {};
@@ -276,6 +342,7 @@ var SOLO_ALICE = {
     if (L.some(function (x) { return !x.via &amp;&amp; x.id !== id &amp;&amp; x.nome.toLowerCase() === n.toLowerCase(); })) return { err: &#x27;doppio&#x27; };
     if (!p) { if (L.filter(function (x) { return !x.via; }).length &gt;= 80) return { err: &#x27;troppi&#x27; }; p = { id: id, cod: codiceNuovo_(8), base: 0 }; L.push(p); }
     p.nome = n; if (q.base !== undefined) p.base = Math.floor(numero_(q.base, 9999) || 0);
+    if (q.x !== undefined) { var x = altri_(q.x, [], p.x, 500); if (!x) return { err: &#x27;dati&#x27; }; p.x = x; }
     scrivi_(&#x27;persone&#x27;, L); return { nuovo: id };
   },
   codice: function (q) {
@@ -284,10 +351,18 @@ var SOLO_ALICE = {
   },
   toglipersona: function (q) {
     var L = persone_(), p = L.filter(function (x) { return x.id === q.id &amp;&amp; !x.alice; })[0]; if (!p) return { err: &#x27;richiesta&#x27; };
-    p.via = 1; p.cod = &#x27;&#x27;; scrivi_(&#x27;persone&#x27;, L); togli_(&#x27;av_&#x27; + p.id);
+    p.via = 1; p.cod = &#x27;&#x27;; scrivi_(&#x27;persone&#x27;, L); togli_(&#x27;av_&#x27; + p.id); togli_(&#x27;mi_&#x27; + p.id);
     var oggi = oggi_();
     idEventi_().forEach(function (id) { var e = evento_(id); if (!e || e.al &lt; oggi) return; var R = risposte_(id); if (R[p.id]) { delete R[p.id]; scrivi_(&#x27;ri_&#x27; + id, R); } });
     return {};
+  },
+  /* impostazioni del gruppo, per funzioni future: le vedono tutti, le cambia solo Alice */
+  imposta: function (q) { var c = cfg_(), x = altri_(q.x, [], c.x, 4000); if (!x) return { err: &#x27;dati&#x27; }; c.x = x; scrivi_(&#x27;cfg&#x27;, c); return {}; },
+  /* un avviso scritto dall&#x27;app: a tutti, o solo alle persone indicate */
+  avvisa: function (q) {
+    var ti = testo_(q.t, 60), b = testo_(q.b, 240), a = Array.isArray(q.chi) ? q.chi.filter(function (y) { return attive_().some(function (p) { return p.id === y; }); }) : null;
+    if (!ti || !b || (q.e &amp;&amp; !evento_(q.e))) return { err: &#x27;dati&#x27; };
+    accoda_(&#x27;libero&#x27;, q.e || null, a, { t: ti, b: b }); return {};
   },
   numero: function (q) { var c = cfg_(); c.numero = String(q.n || &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;).slice(0, 15); scrivi_(&#x27;cfg&#x27;, c); return {}; }
 };
@@ -308,71 +383,72 @@ function scoda_(f) { var C = leggi_(&#x27;coda&#x27;, []), n = C.filter(function
 
 /* Ogni 10 minuti: guarda il calendario, mette in coda gli avvisi del giorno e li spedisce. */
 function giro() {
+  aggiornaRegole_();
   conBlocco_(function () {
-    if (!cfg_()) return;
-    if (ora_() &gt;= DALLE &amp;&amp; ora_() &lt; ALLE) scadenze_();
+    if (!cfg_()) return; var G = regole_();
+    if (ora_() &gt;= G.dalle &amp;&amp; ora_() &lt; G.alle) scadenze_();
     var N = leggi_(&#x27;nuove&#x27;, []);
-    if (ora_() &gt;= RIASSUNTO &amp;&amp; ora_() &lt; ALLE &amp;&amp; N.length) { accoda_(&#x27;riass&#x27;, null, [laAlice_().id], { chi: N }); togli_(&#x27;nuove&#x27;); }
+    if (ora_() &gt;= G.riassunto &amp;&amp; ora_() &lt; G.alle &amp;&amp; N.length) { accoda_(&#x27;riass&#x27;, null, [laAlice_().id], { chi: N }); togli_(&#x27;nuove&#x27;); }
     var adesso = Utilities.formatDate(adesso_(), FUSO, &#x27;yyyy-MM-dd HH:mm&#x27;); D.giro = adesso; W.giro = adesso;
   });
   spedisci_();
   copia_();
 }
+function dimentica_(e, rif) { regole_().programmi.forEach(function (g) { if (rif.indexOf(g.rif) &gt;= 0) delete e.inv[g.k]; }); }
+/* una persona rientra fra quelle a cui va il promemoria? */
+function riguarda_(chi, p, r) {
+  return chi === &#x27;tutti&#x27; || (chi === &#x27;alice&#x27; ? !!p.alice : chi === &#x27;muti&#x27; ? !r : chi === &#x27;risposto&#x27; ? !!r : !!r &amp;&amp; r.r === chi);
+}
+function nelTempo_(g, e) { var d = giorniFra_(e[g.rif], oggi_()); return d &gt;= g.da &amp;&amp; d &lt;= g.fino &amp;&amp; (!g.fase || e.fase === g.fase) &amp;&amp; (!g.tipo || e.tipo === g.tipo); }
 function scadenze_() {
-  var oggi = oggi_(), vive = attive_(), al = laAlice_().id;
+  var oggi = oggi_(), vive = attive_(), G = regole_();
   idEventi_().forEach(function (id) {
-    var e = evento_(id); if (!e || e.fase === &#x27;annullata&#x27; || e.al &lt; oggi) return;
-    var inv = e.inv || {}, prima = JSON.stringify(inv), R = risposte_(id), n = giorniFra_(oggi, e.termine), g = giorniFra_(oggi, e.dal);
-    var con = function (f) { return vive.filter(function (p) { return f(R[p.id]); }).map(function (p) { return p.id; }); };
-    var muti = con(function (r) { return !r; });
-    if (n === 2 &amp;&amp; !inv.due) { inv.due = 1; if (e.creato !== oggi &amp;&amp; muti.length) accoda_(&#x27;manca&#x27;, id, muti); }
-    if (n === 0 &amp;&amp; !inv.zero) { inv.zero = 1; if (e.creato !== oggi &amp;&amp; muti.length) accoda_(&#x27;manca&#x27;, id, muti); }
-    if (n &lt; 0 &amp;&amp; !inv.scad) {
-      inv.scad = 1; var f = con(function (r) { return r &amp;&amp; r.r === &#x27;forse&#x27;; });
-      if (f.length &amp;&amp; g &gt;= 0) accoda_(&#x27;scegli&#x27;, id, f);
-      if (e.fase === &#x27;aperta&#x27; &amp;&amp; g &gt;= 0) accoda_(&#x27;tocca&#x27;, id, [al]);
-    }
-    if (g &gt;= 1 &amp;&amp; g &lt;= 3 &amp;&amp; e.fase === &#x27;confermata&#x27; &amp;&amp; !inv.parte) {
-      inv.parte = 1; var s = vive.filter(function (p) { return R[p.id] &amp;&amp; R[p.id].r === &#x27;si&#x27;; }).map(function (p) { return p.id; });
-      if (e.conf !== oggi &amp;&amp; s.length) accoda_(&#x27;parte&#x27;, id, s);
-    }
-    if (JSON.stringify(inv) !== prima) { e.inv = inv; scrivi_(&#x27;ev_&#x27; + id, e); }
+    var e = evento_(id); if (!e || e.fase === &#x27;annullata&#x27;) return;
+    e.inv = e.inv || {}; var prima = JSON.stringify(e.inv), R = risposte_(id);
+    G.programmi.forEach(function (g) {
+      if (e.inv[g.k] || (g.rif !== &#x27;al&#x27; &amp;&amp; passato_(e)) || !nelTempo_(g, e)) return;
+      e.inv[g.k] = 1; if (g.nuovi === false &amp;&amp; (e.creato === oggi || (g.fase === &#x27;confermata&#x27; &amp;&amp; e.conf === oggi))) return;
+      var a = vive.filter(function (p) { return riguarda_(g.chi, p, R[p.id]); }).map(function (p) { return p.id; });
+      if (a.length) accoda_(&#x27;prog&#x27;, id, a, { k: g.k });
+    });
+    if (JSON.stringify(e.inv) !== prima) scrivi_(&#x27;ev_&#x27; + id, e);
   });
 }
 
+/* {nome} mette il valore; {nome|prima|dopo|altrimenti} aggiunge parole solo se il valore c&#x27;e&#x27; */
+function riempi_(s, v) {
+  return s.replace(/\{(\w+)(?:\|([^|}]*))?(?:\|([^|}]*))?(?:\|([^}]*))?\}/g, function (m, k, a, b, c) { var x = v[k]; return x === undefined || x === null || x === &#x27;&#x27; ? c || &#x27;&#x27; : (a || &#x27;&#x27;) + x + (b || &#x27;&#x27;); });
+}
 /* Il testo di ogni avviso. Restituisce null se nel frattempo non serve piu&#x27;. */
 function messaggio_(x, p) {
-  var e = x.e ? evento_(x.e) : null, nomi = function (id) { var q = persone_().filter(function (y) { return y.id === id; })[0]; return q ? q.nome : &#x27;&#x27;; };
-  var A = laAlice_().nome, m = function (t, b, sez) { return { t: t, b: b, u: x.e &amp;&amp; e ? &#x27;?e=&#x27; + x.e : &#x27;&#x27;, g: x.k + (x.e || &#x27;&#x27;) }; };
-  if (x.k === &#x27;riass&#x27;) return x.x.chi.length === 1 ? m(&#x27;Ha risposto &#x27; + nomi(x.x.chi[0]), &#x27;Apri Gestione per vedere chi manca.&#x27;) : m(&#x27;Hanno risposto in &#x27; + x.x.chi.length, elenco_(x.x.chi.map(nomi)) + &#x27;.&#x27;);
-  if (x.k === &#x27;canc&#x27;) return m(&#x27;Evento cancellato&#x27;, x.x.titolo + &#x27; non \u00e8 pi\u00f9 in calendario.&#x27;);
-  if (!e || passato_(e)) return null;
-  var r = risposte_(e.id)[p], T = e.titolo, rit = e.tipo === &#x27;ritrovo&#x27;;
-  if (e.fase === &#x27;annullata&#x27; &amp;&amp; x.k !== &#x27;ann&#x27;) return null;
-  switch (x.k) {
-    case &#x27;nuovo&#x27;: return r ? null : m(&#x27;Nuovo evento di &#x27; + A, T + &#x27;. Ci sei?&#x27; + (scaduto_(e) ? &#x27;&#x27; : &#x27; Rispondi entro &#x27; + giorno_(e.termine) + &#x27;.&#x27;));
-    case &#x27;manca&#x27;: return r || scaduto_(e) ? null : m(&#x27;Manca la tua risposta&#x27;, e.termine === oggi_() ? T + &#x27;: oggi \u00e8 l\&#x27;ultimo giorno per rispondere.&#x27; : T + &#x27;: puoi rispondere fino a &#x27; + giorno_(e.termine) + &#x27;.&#x27;);
-    case &#x27;scegli&#x27;: return r &amp;&amp; r.r === &#x27;forse&#x27; ? m(&#x27;Adesso scegli&#x27;, T + &#x27;: avevi risposto \u00abForse\u00bb. Ci sei o no?&#x27;) : null;
-    case &#x27;tocca&#x27;: return e.fase === &#x27;aperta&#x27; ? m(&#x27;Adesso decidi tu&#x27;, T + &#x27;: il termine per rispondere \u00e8 scaduto.&#x27;) : null;
-    case &#x27;conf&#x27;: return e.fase === &#x27;confermata&#x27; ? m(&#x27;Confermato&#x27;, T + &#x27;: &#x27; + A + &#x27; ha confermato l\&#x27;evento. Apri la scheda per i dettagli.&#x27;) : null;
-    case &#x27;ann&#x27;: return e.fase === &#x27;annullata&#x27; ? m(&#x27;Annullato&#x27;, T + &#x27;: &#x27; + A + &#x27; ha annullato l\&#x27;evento.&#x27;) : null;
-    case &#x27;cambiato&#x27;: return m(&#x27;\u00c8 cambiato qualcosa&#x27;, T + &#x27;. Novit\u00e0: &#x27; + elenco_(x.x.cosa) + &#x27;. Guarda la scheda.&#x27;);
-    case &#x27;sposta&#x27;: return scaduto_(e) ? null : m(&#x27;Nuovo termine&#x27;, T + &#x27;: puoi rispondere fino a &#x27; + giorno_(e.termine) + &#x27;.&#x27;);
-    case &#x27;dopo&#x27;: return m(nomi(x.x.chi) + (x.x.prima ? &#x27; ha cambiato risposta&#x27; : &#x27; ha risposto&#x27;), T + &#x27;: ha risposto \u00ab&#x27; + { si: &#x27;Ci sono&#x27;, no: &#x27;Non ci sono&#x27;, forse: &#x27;Forse&#x27; }[x.x.r] + &#x27;\u00bb.&#x27;);
-    case &#x27;parte&#x27;:
-      if (e.fase !== &#x27;confermata&#x27; || !r || r.r !== &#x27;si&#x27;) return null;
-      var g = giorniFra_(oggi_(), e.dal); if (g &lt; 1) return null;
-      var q = g === 1 ? &#x27;domani&#x27; : g === 2 ? &#x27;fra due giorni&#x27; : &#x27;fra tre giorni&#x27;;
-      return rit ? m(&#x27;Ci vediamo &#x27; + q, T + (e.partenza ? &#x27;, ore &#x27; + e.partenza : &#x27;&#x27;) + (e.luogo ? &#x27;. &#x27; + e.luogo : &#x27;&#x27;) + &#x27;.&#x27;) : m(&#x27;Si parte &#x27; + q, T + &#x27;. &#x27; + (e.partenza ? &#x27;Partenza: &#x27; + e.partenza + &#x27;.&#x27; : &#x27;Guarda la scheda.&#x27;));
+  var G = regole_(), e = x.e ? evento_(x.e) : null, k = x.k, y = x.x || {}, nomi = function (id) { var q = persone_().filter(function (z) { return z.id === id; })[0]; return q ? q.nome : &#x27;&#x27;; };
+  var v = { alice: laAlice_().nome, io: nomi(p) };
+  if (k === &#x27;libero&#x27;) { if (x.e &amp;&amp; !e) return null; return { t: y.t, b: y.b, u: e ? &#x27;?e=&#x27; + x.e : &#x27;&#x27;, g: &#x27;libero&#x27; + (x.d || &#x27;&#x27;) }; }
+  if (k === &#x27;riass&#x27;) { if (y.chi.length === 1) k = &#x27;riass_uno&#x27;; v.n = y.chi.length; v.nomi = elenco_(y.chi.map(nomi)); }
+  else if (k === &#x27;canc&#x27;) v.titolo = y.titolo;
+  else {
+    if (!e) return null; var r = risposte_(e.id)[p], g = null;
+    if (k === &#x27;prog&#x27;) { g = G.programmi.filter(function (z) { return z.k === y.k; })[0]; if (!g || !nelTempo_(g, e) || !riguarda_(g.chi, attive_().filter(function (z) { return z.id === p; })[0] || {}, r)) return null; k = g.testo || g.k; }
+    if (!(g &amp;&amp; g.rif === &#x27;al&#x27;) &amp;&amp; passato_(e)) return null;
+    if (e.fase === &#x27;annullata&#x27; &amp;&amp; k !== &#x27;ann&#x27;) return null;
+    if ((k === &#x27;nuovo&#x27; &amp;&amp; r) || (k === &#x27;conf&#x27; &amp;&amp; e.fase !== &#x27;confermata&#x27;) || (k === &#x27;ann&#x27; &amp;&amp; e.fase !== &#x27;annullata&#x27;) || (k === &#x27;sposta&#x27; &amp;&amp; scaduto_(e))) return null;
+    if (k === &#x27;dopo&#x27;) { v.nome = nomi(y.chi); v.risposta = { si: &#x27;Ci sono&#x27;, no: &#x27;Non ci sono&#x27;, forse: &#x27;Forse&#x27; }[y.r]; if (y.prima) k = &#x27;dopo_cambio&#x27;; }
+    if (y.cosa) v.cosa = elenco_(y.cosa);
+    Object.keys(e).forEach(function (z) { if (v[z] === undefined &amp;&amp; (typeof e[z] === &#x27;string&#x27; || typeof e[z] === &#x27;number&#x27;)) v[z] = e[z]; });
+    var n = giorniFra_(oggi_(), e.dal), num = [&#x27;&#x27;, &#x27;un giorno&#x27;, &#x27;due&#x27;, &#x27;tre&#x27;, &#x27;quattro&#x27;, &#x27;cinque&#x27;, &#x27;sei&#x27;, &#x27;sette&#x27;, &#x27;otto&#x27;, &#x27;nove&#x27;, &#x27;dieci&#x27;];
+    v.termine = giorno_(e.termine); v.aperto = scaduto_(e) ? &#x27;&#x27; : v.termine; v.dal = giorno_(e.dal); v.al = giorno_(e.al);
+    v.fra = n &lt;= 0 ? &#x27;oggi&#x27; : n === 1 ? &#x27;domani&#x27; : &#x27;fra &#x27; + (num[n] || n) + &#x27; giorni&#x27;;
+    if (G.testi[k + &#x27;_&#x27; + e.tipo] !== undefined) k = k + &#x27;_&#x27; + e.tipo;
   }
-  return null;
+  var T = G.testi[k]; if (!T) return null;
+  return { t: riempi_(T[0], v), b: riempi_(T[1], v), u: x.e &amp;&amp; e ? &#x27;?e=&#x27; + x.e : &#x27;&#x27;, g: (y.k || x.k) + (x.e || &#x27;&#x27;) };
 }
-function messaggioProva_() { return { t: &#x27;Avvisi accesi&#x27;, b: &#x27;Funziona: da adesso gli avvisi del gruppo arrivano qui.&#x27;, u: &#x27;&#x27;, g: &#x27;prova&#x27; }; }
+function messaggioProva_() { var T = regole_().testi.prova || REGOLE.testi.prova; return { t: T[0], b: T[1], u: &#x27;&#x27;, g: &#x27;prova&#x27; }; }
 
 function spedisci_() {
   var lavoro = conBlocco_(function () {
     var h = ora_(), t = adesso_().getTime(), C = leggi_(&#x27;coda&#x27;, []), presi = [], L = [];
-    if (h &lt; DALLE || h &gt;= ALLE || !C.length || !cfg_().sito) return null;
+    var G = regole_(); if (h &lt; G.dalle || h &gt;= G.alle || !C.length || !cfg_().sito) return null;
     var resto = C.filter(function (x) {
       if (x.c &amp;&amp; x.n &gt;= 2 &amp;&amp; t - x.c &gt; 480000) return false;
       if (x.d &lt;= t &amp;&amp; (!x.c || t - x.c &gt; 480000)) { x.c = t; x.n = (x.n || 0) + 1; presi.push(x); }
@@ -589,6 +665,7 @@ function prepara() {
   });
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === &#x27;giro&#x27;) ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger(&#x27;giro&#x27;).timeBased().everyMinutes(10).create();
+  aggiornaRegole_(true);
   var c = principale_(), nome = &#x27;COLLEGAMENTO DI ALICE (non darlo ad altri).txt&#x27;, f = c.getFilesByName(nome); while (f.hasNext()) f.next().setTrashed(true);
   carica_(); var k = laAlice_().cod;
   c.createFile(nome, (SITO ? SITO + &#x27;?c=&#x27; + k + &#x27;\n\nQuesto e\&#x27; il collegamento di Alice&#x27; : &#x27;Codice di Alice: &#x27; + k + &#x27;\n\nQuesto e\&#x27; il codice di Alice&#x27;) + &#x27; per l\&#x27;app Nagatomo. Serve a creare e a cancellare gli eventi: va mandato solo a lei.\n&#x27;);

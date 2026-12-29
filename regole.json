@@ -1,0 +1,161 @@
+{
+ "dalle": 9,
+ "alle": 20,
+ "riassunto": 19,
+ "attesa": 10,
+ "cambi": [
+  [
+   "data",
+   [
+    "dal",
+    "al"
+   ]
+  ],
+  [
+   "luogo",
+   [
+    "luogo"
+   ]
+  ],
+  [
+   "partenza",
+   [
+    "partenza"
+   ],
+   "ora"
+  ],
+  [
+   "costo",
+   [
+    "cViaggio",
+    "circaViaggio",
+    "cIscrizione",
+    "iscrizione",
+    "cDormire",
+    "circaDormire",
+    "dormire",
+    "cMangiare",
+    "circaMangiare",
+    "mangiare"
+   ]
+  ],
+  [
+   "termine",
+   [
+    "termine"
+   ]
+  ]
+ ],
+ "programmi": [
+  {
+   "k": "manca2",
+   "rif": "termine",
+   "da": -2,
+   "fino": -2,
+   "chi": "muti",
+   "nuovi": false
+  },
+  {
+   "k": "manca0",
+   "rif": "termine",
+   "da": 0,
+   "fino": 0,
+   "chi": "muti",
+   "nuovi": false
+  },
+  {
+   "k": "scegli",
+   "rif": "termine",
+   "da": 1,
+   "fino": 999,
+   "chi": "forse"
+  },
+  {
+   "k": "tocca",
+   "rif": "termine",
+   "da": 1,
+   "fino": 999,
+   "chi": "alice",
+   "fase": "aperta"
+  },
+  {
+   "k": "parte",
+   "rif": "dal",
+   "da": -3,
+   "fino": -1,
+   "chi": "si",
+   "fase": "confermata",
+   "nuovi": false
+  }
+ ],
+ "testi": {
+  "nuovo": [
+   "Nuovo evento di {alice}",
+   "{titolo}. Ci sei?{aperto| Rispondi entro |.}"
+  ],
+  "manca2": [
+   "Manca la tua risposta",
+   "{titolo}: puoi rispondere fino a {termine}."
+  ],
+  "manca0": [
+   "Manca la tua risposta",
+   "{titolo}: oggi è l'ultimo giorno per rispondere."
+  ],
+  "scegli": [
+   "Adesso scegli",
+   "{titolo}: avevi risposto «Forse». Ci sei o no?"
+  ],
+  "tocca": [
+   "Adesso decidi tu",
+   "{titolo}: il termine per rispondere è scaduto."
+  ],
+  "conf": [
+   "Confermato",
+   "{titolo}: {alice} ha confermato l'evento. Apri la scheda per i dettagli."
+  ],
+  "ann": [
+   "Annullato",
+   "{titolo}: {alice} ha annullato l'evento."
+  ],
+  "cambiato": [
+   "È cambiato qualcosa",
+   "{titolo}. Novità: {cosa}. Guarda la scheda."
+  ],
+  "sposta": [
+   "Nuovo termine",
+   "{titolo}: puoi rispondere fino a {termine}."
+  ],
+  "canc": [
+   "Evento cancellato",
+   "{titolo} non è più in calendario."
+  ],
+  "dopo": [
+   "{nome} ha risposto",
+   "{titolo}: ha risposto «{risposta}»."
+  ],
+  "dopo_cambio": [
+   "{nome} ha cambiato risposta",
+   "{titolo}: ha risposto «{risposta}»."
+  ],
+  "parte": [
+   "Si parte {fra}",
+   "{titolo}. {partenza|Partenza: |.|Guarda la scheda.}"
+  ],
+  "parte_ritrovo": [
+   "Ci vediamo {fra}",
+   "{titolo}{partenza|, ore }{luogo|. }."
+  ],
+  "riass": [
+   "Hanno risposto in {n}",
+   "{nomi}."
+  ],
+  "riass_uno": [
+   "Ha risposto {nomi}",
+   "Apri Gestione per vedere chi manca."
+  ],
+  "prova": [
+   "Avvisi accesi",
+   "Funziona: da adesso gli avvisi del gruppo arrivano qui."
+  ]
+ }
+}
