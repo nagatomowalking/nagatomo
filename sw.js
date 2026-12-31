@@ -1,5 +1,5 @@
 // Nagatomo: tiene l'app pronta anche senza rete e mostra gli avvisi
-const V = 'naga-1.2', PEZZI = ['./', 'icona-192.png', 'icona-512.png', 'manifest.webmanifest'];
+const V = 'naga-1.3', PEZZI = ['./', 'icona-192.png', 'icona-512.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(PEZZI)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('naga-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
